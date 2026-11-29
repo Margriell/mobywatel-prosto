@@ -1,20 +1,20 @@
 # mObywatel dla każdego
 
-**Prototyp konkursowy, dane fikcyjne.** Klikalny prototyp aplikacji mObywatel przygotowany na konkurs mObywatel Challenge. To nie jest oficjalna aplikacja — nie ma w niej prawdziwych danych, a żadna sprawa nie trafia do urzędu.
+**Prototyp konkursowy, dane fikcyjne.** Klikalny prototyp aplikacji mObywatel przygotowany na konkurs mObywatel Challenge. To nie jest oficjalna aplikacja – nie ma w niej prawdziwych danych, a żadna sprawa nie trafia do urzędu.
 
 ![Ekran Dokumenty w ramce telefonu](media/podglad.png)
 
 ## Idea
 
-> **mObywatel dla każdego. Widzisz wszystkie możliwości — asystent pomaga, kiedy chcesz.**
+> **mObywatel dla każdego. Widzisz wszystkie możliwości – asystent pomaga, kiedy chcesz.**
 
-Jedna aplikacja dla młodych i starszych — bez osobnej „wersji dla seniora”. Sprawę można załatwić klikając w Usługach, pisząc albo mówiąc do asystenta. Obie drogi prowadzą do tych samych, widocznych kroków z potwierdzeniem. Zasada asystenta: **AI rozumie, aplikacja prowadzi**.
+Jedna aplikacja dla młodych i starszych – bez osobnej „wersji dla seniora”. Sprawę można załatwić klikając w Usługach, pisząc albo mówiąc do asystenta. Obie drogi prowadzą do tych samych, widocznych kroków z potwierdzeniem. Zasada asystenta: **AI rozumie, aplikacja prowadzi**.
 
 ## Trzy wyróżniki
 
-1. **„Dopasuj do siebie” na pierwszym ekranie** — rozmiar tekstu, motyw (jasny, ciemny, wysoki kontrast), tryb prosty i czytanie na głos, z podglądem na żywo.
-2. **Widzisz wszystkie możliwości** — pełna lista usług według sytuacji życiowych, z krótkim opisem i wyszukiwarką. Nic nie jest ukryte za czatem.
-3. **Asystent, który prowadzi, a nie tylko gada** — rozpoznaje sprawę i przekazuje do widocznych kroków z licznikiem i potwierdzeniem. Gdy nie rozumie, pokazuje, w czym może pomóc.
+1. **„Dopasuj do siebie” na pierwszym ekranie** – rozmiar tekstu, motyw (jasny, ciemny, wysoki kontrast), tryb prosty i czytanie na głos, z podglądem na żywo.
+2. **Widzisz wszystkie możliwości** – pełna lista usług według sytuacji życiowych, z krótkim opisem i wyszukiwarką. Nic nie jest ukryte za czatem.
+3. **Asystent, który prowadzi, a nie tylko gada** – rozpoznaje sprawę i przekazuje do widocznych kroków z licznikiem i potwierdzeniem. Gdy nie rozumie, pokazuje, w czym może pomóc.
 
 ## Jak uruchomić
 
@@ -55,12 +55,12 @@ Asystent działa bez serwera i bez internetu, wyłącznie na wbudowanych scenari
 
 ## Testy
 
-Wszystkie testy prototypu (ścieżki użytkowników, nawigacja, formularze, asystent, urządzenia, dostępność, treść, pełna „Kontrola”) uruchamia jedno polecenie: `node testy/uruchom.js` — potrzebne są tylko Node.js 22+ i Chrome albo Edge. Szczegóły w `testy/README.md`, wyniki w `RAPORT-TESTOW.md`.
+Wszystkie testy prototypu (ścieżki użytkowników, nawigacja, formularze, asystent, urządzenia, dostępność, treść, pełna „Kontrola”) uruchamia jedno polecenie: `node testy/uruchom.js` – potrzebne są tylko Node.js 22+ i Chrome albo Edge. Szczegóły w `testy/README.md`, wyniki w `RAPORT-TESTOW.md`.
 
 ## Licencja i źródła
 
 - **Kod prototypu:** © 2026 autorka projektu. Udostępniony do oceny w konkursie mObywatel Challenge. Prototyp konkursowy, dane fikcyjne.
-- **Ikony:** [Lucide](https://lucide.dev) — licencja ISC (wcześniej Feather, licencja MIT).
-- **Czcionka:** [Atkinson Hyperlegible](https://fonts.google.com/specimen/Atkinson+Hyperlegible) (Braille Institute of America) — licencja SIL Open Font License 1.1, wczytywana z Google Fonts.
-- **Znak „m” i grafiki kart** (wzory giloszowe, ikony dokumentów, ilustrowane portrety osób, sylwetka auta, tablica rejestracyjna) — własny projekt. Prototyp nie używa godła, oficjalnego logo ani zdjęć prawdziwych osób.
+- **Ikony:** [Lucide](https://lucide.dev) – licencja ISC (wcześniej Feather, licencja MIT).
+- **Czcionka:** [Atkinson Hyperlegible](https://fonts.google.com/specimen/Atkinson+Hyperlegible) (Braille Institute of America) – licencja SIL Open Font License 1.1, wczytywana z Google Fonts.
+- **Znak „m” i grafiki kart** (wzory giloszowe, ikony dokumentów, ilustrowane portrety osób, sylwetka auta, tablica rejestracyjna) – własny projekt. Prototyp nie używa godła, oficjalnego logo ani zdjęć prawdziwych osób.
 - Nazwa „mObywatel” odnosi się do aplikacji, której ten prototyp dotyczy. Prototyp nie jest produktem administracji publicznej.

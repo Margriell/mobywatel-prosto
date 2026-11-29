@@ -8,20 +8,24 @@ const { czekaj } = require('../lib/przegladarka');
 
 const NAZWA = 'Część 3 — dane w formularzach';
 const DLUGI = 'a'.repeat(4999) + '5';
-const DOBRE = { 'm-ulica': 'ul. Polna 12', 'm-mieszkanie': '', 'm-kod': '21-100', 'm-miejscowosc': 'Lublin' };
+const DOBRE = { 'm-ulica': 'ul. Polna', 'm-dom': '12', 'm-mieszkanie': '', 'm-kod': '21-100', 'm-miejscowosc': 'Lublin' };
 
 /* [pole, wartość, opis, oczekiwane: 'ok' | 'blad', waga, gdy wynik inny niż oczekiwany] */
 const PRZYPADKI_ADRESU = [
-  ['m-ulica', '', 'puste', 'blad'], ['m-ulica', '     ', 'same spacje', 'blad'], ['m-ulica', 'Lipowa', 'bez numeru', 'blad'],
-  ['m-ulica', 'ul. Lipowa 5', 'zwykły adres', 'ok'], ['m-ulica', 'ul. Generała Władysława Sikorskiego 112A', 'długa nazwa z literą przy numerze', 'ok'],
-  ['m-ulica', DLUGI, '5000 znaków', 'blad', 'poważny'], ['m-ulica', '🏠🏠 5', 'emoji zamiast nazwy', 'blad', 'poważny'], ['m-ulica', '5', 'sam numer', 'blad', 'poważny'],
-  ['m-ulica', '!!! 5', 'same znaki', 'blad', 'poważny'], ['m-ulica', 'вул. Шевченка 5', 'cyrylica', 'ok', 'drobny'], ['m-ulica', 'שדרות רוטשילד 5', 'tekst od prawej do lewej', 'ok', 'drobny'],
-  ['m-ulica', 'ul. Lipowa\n5', 'wklejone z nową linią', 'ok', 'drobny'], ['m-ulica', '<img src=x onerror=alert(1)> 5', 'kod HTML', 'ok|blad', 'krytyczny'],
+  /* Ulica jest nieobowiązkowa (miejscowości bez ulic); niedozwolone znaki znikają przy wpisywaniu, z podpowiedzią przy polu */
+  ['m-ulica', '', 'pusta (nieobowiązkowa)', 'ok'], ['m-ulica', '     ', 'same spacje', 'ok'], ['m-ulica', 'ul. Lipowa', 'zwykła nazwa', 'ok'], ['m-ulica', 'ul. 3 Maja', 'z cyfrą w nazwie', 'ok'],
+  ['m-ulica', 'ul. Generała Władysława Sikorskiego', 'długa nazwa', 'ok'], ['m-ulica', DLUGI, '5000 znaków', 'blad', 'poważny'], ['m-ulica', '🏠🏠', 'emoji (znikają)', 'ok|blad', 'poważny'],
+  ['m-ulica', '!!!', 'same znaki (znikają)', 'ok|blad', 'poważny'], ['m-ulica', 'вул. Шевченка', 'cyrylica', 'ok', 'drobny'], ['m-ulica', 'שדרות רוטשילד', 'tekst od prawej do lewej', 'ok', 'drobny'],
+  ['m-ulica', 'ul. Lipowa\nGórna', 'wklejone z nową linią', 'ok', 'drobny'], ['m-ulica', '<img src=x onerror=alert(1)>', 'kod HTML', 'ok|blad', 'krytyczny'],
+  ['m-dom', '', 'pusty', 'blad'], ['m-dom', '5', 'numer', 'ok'], ['m-dom', '12A', 'z literą', 'ok'], ['m-dom', '12/14', 'z ukośnikiem', 'ok'], ['m-dom', 'nr 5', 'z „nr”', 'ok', 'drobny'],
+  ['m-dom', 'Lipowa', 'słowo zamiast numeru', 'blad'], ['m-dom', '😀', 'emoji', 'blad'], ['m-dom', '12345', '5 cyfr', 'blad'],
   ['m-mieszkanie', '', 'puste (pole nieobowiązkowe)', 'ok'], ['m-mieszkanie', '5', 'numer', 'ok'], ['m-mieszkanie', '5a', 'numer z literą', 'ok'], ['m-mieszkanie', '5/2', 'z ukośnikiem', 'blad'],
-  ['m-mieszkanie', 'm. 5', 'z „m.” przed numerem', 'ok|blad', 'drobny'], ['m-mieszkanie', '😀', 'emoji', 'blad'], ['m-mieszkanie', '12345', '5 cyfr', 'blad'], ['m-mieszkanie', '   ', 'same spacje', 'ok'],
-  ['m-kod', '', 'pusty', 'blad'], ['m-kod', '21100', '„21100”', 'ok'], ['m-kod', '21 100', '„21 100”', 'ok', 'poważny'], ['m-kod', '21-1000', '„21-1000”', 'blad'],
-  ['m-kod', 'ab-cde', '„ab-cde”', 'blad'], ['m-kod', '21–100', 'z półpauzą „21–100”', 'ok|blad', 'drobny'], ['m-kod', ' 21-100 ', 'spacje dookoła', 'ok'], ['m-kod', '2-1100', '„2-1100”', 'blad'], ['m-kod', '😀', 'emoji', 'blad'],
-  ['m-miejscowosc', '', 'pusta', 'blad'], ['m-miejscowosc', 'Bielsko-Biała', 'z łącznikiem', 'ok'], ['m-miejscowosc', 'Gdańsk 2', 'z cyfrą', 'blad'],
+  ['m-mieszkanie', 'm. 5', 'z „m.” przed numerem', 'ok', 'drobny'], ['m-mieszkanie', '😀', 'emoji', 'blad'], ['m-mieszkanie', '12345', '5 cyfr', 'blad'], ['m-mieszkanie', '   ', 'same spacje', 'ok'],
+  /* Kod: same cyfry, myślnik dodaje się sam; nadmiarowe cyfry i litery nie wejdą */
+  ['m-kod', '', 'pusty', 'blad'], ['m-kod', '21100', '„21100”', 'ok'], ['m-kod', '21 100', '„21 100”', 'ok', 'poważny'], ['m-kod', '21-1000', '„21-1000” (szósta cyfra nie wejdzie)', 'ok'],
+  ['m-kod', 'ab-cde', '„ab-cde” (litery nie wejdą)', 'blad'], ['m-kod', '21–100', 'z półpauzą „21–100”', 'ok', 'drobny'], ['m-kod', ' 21-100 ', 'spacje dookoła', 'ok'], ['m-kod', '211', 'za mało cyfr', 'blad'], ['m-kod', '😀', 'emoji', 'blad'],
+  /* Miejscowość: tylko litery, spacja, myślnik, kropka */
+  ['m-miejscowosc', '', 'pusta', 'blad'], ['m-miejscowosc', 'Bielsko-Biała', 'z łącznikiem', 'ok'], ['m-miejscowosc', 'Gdańsk 2', 'z cyfrą (cyfra nie wejdzie)', 'ok'],
   ['m-miejscowosc', '😀', 'emoji', 'blad', 'poważny'], ['m-miejscowosc', '!!!', 'same znaki', 'blad', 'poważny'], ['m-miejscowosc', 'Ł'.repeat(5000), '5000 znaków', 'blad', 'poważny'],
   ['m-miejscowosc', 'תל אביב', 'tekst od prawej do lewej', 'ok', 'drobny'], ['m-miejscowosc', 'Київ', 'cyrylica', 'ok', 'drobny'], ['m-miejscowosc', '   ', 'same spacje', 'blad']
 ];
@@ -68,7 +72,7 @@ module.exports = {
     const s = await ctx.przegladarka.nowaStrona({ szer: 390, wys: 844 });
     /* ---------- Adres (krok 1 sprawy C) ---------- */
     for (const [pole, wartosc, opis, oczek, wagaZla] of PRZYPADKI_ADRESU) {
-      const przyp = 'Sprawa C, ' + { 'm-ulica': 'ulica i numer', 'm-mieszkanie': 'numer mieszkania', 'm-kod': 'kod pocztowy', 'm-miejscowosc': 'miejscowość' }[pole] + ': ' + opis;
+      const przyp = 'Sprawa C, ' + { 'm-ulica': 'ulica', 'm-dom': 'numer domu', 'm-mieszkanie': 'numer mieszkania', 'm-kod': 'kod pocztowy', 'm-miejscowosc': 'miejscowość' }[pole] + ': ' + opis;
       try {
         await otworz(s, ctx.baza, { osoba: 'tomasz', trasa: '/sprawa/zameldowanie' });
         for (const [id, w] of Object.entries(DOBRE)) if (id !== pole) await ustawPole(s, id, w);
@@ -151,7 +155,7 @@ module.exports = {
       await otworz(s, ctx.baza, { osoba: 'tomasz', trasa: '/sprawa/zameldowanie' });
       await s.klikTekst('Dalej');
       const st = await s.js(() => ({ fokus: document.activeElement.id, bledy: [...document.querySelectorAll('.blad-pola:not([hidden])')].map((b) => b.textContent.trim()) }));
-      ctx.wynik(NAZWA, 'Sprawa C, krok 1: wszystkie pola puste — komunikat przy każdym polu, fokus na pierwszym', st.bledy.length === 3 && st.fokus === 'm-ulica', st.bledy.length + ' komunikaty, fokus na #' + st.fokus + ': ' + st.bledy.join(' / '), 'poważny');
+      ctx.wynik(NAZWA, 'Sprawa C, krok 1: wszystkie pola puste — komunikat przy każdym polu, fokus na pierwszym', st.bledy.length === 3 && st.fokus === 'm-dom', st.bledy.length + ' komunikaty, fokus na #' + st.fokus + ': ' + st.bledy.join(' / '), 'poważny');
     } catch (e) { ctx.wynik(NAZWA, 'Sprawa C, krok 1: wszystkie pola puste', false, e.message, 'poważny'); }
     /* ---------- Wyszukiwarka usług i pole asystenta ---------- */
     const dziwne = [['5000 znaków', 'a'.repeat(5000)], ['emoji', '🚗🪪💳'], ['tekst od prawej do lewej', 'שלום עולם'], ['kod HTML', '<img src=x onerror=alert(1)>'], ['same spacje', '     '], ['cyrylica', 'паспорт']];

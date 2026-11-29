@@ -119,11 +119,11 @@ function trasa(osoba, o) {
   /* Sprawa C — zameldowanie */
   dodaj('Sprawa C, krok 1', (s) => idzDo(s, '#/sprawa/zameldowanie'));
   dodaj('Sprawa C, krok 1 z błędami', async (s) => {
-    await ustawPole(s, 'm-ulica', 'Lipowa'); await ustawPole(s, 'm-mieszkanie', '5/2'); await ustawPole(s, 'm-kod', '801'); await ustawPole(s, 'm-miejscowosc', '');
+    await ustawPole(s, 'm-ulica', 'Lipowa'); await ustawPole(s, 'm-dom', ''); await ustawPole(s, 'm-mieszkanie', '5/2'); await ustawPole(s, 'm-kod', '801'); await ustawPole(s, 'm-miejscowosc', 'Gdańsk 2');
     await wyslijFormularz(s);
   });
   dodaj('Sprawa C, krok 2', async (s) => {
-    await ustawPole(s, 'm-ulica', 'ul. Klonowa 8'); await ustawPole(s, 'm-mieszkanie', '5'); await ustawPole(s, 'm-kod', '80-180'); await ustawPole(s, 'm-miejscowosc', 'Gdańsk');
+    await ustawPole(s, 'm-ulica', 'ul. Klonowa'); await ustawPole(s, 'm-dom', '8'); await ustawPole(s, 'm-mieszkanie', '5'); await ustawPole(s, 'm-kod', '80-180'); await ustawPole(s, 'm-miejscowosc', 'Gdańsk');
     await wyslijFormularz(s);
   });
   dodaj('Sprawa C, krok 2 z błędem', async (s) => { await zaznacz(s, 'od', 'inna'); await ustawPole(s, 'm-data', '31.02.2026'); await wyslijFormularz(s); });

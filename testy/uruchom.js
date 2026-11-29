@@ -60,7 +60,11 @@ async function main() {
       stat.minTekst = Math.min(stat.minTekst, st.minTekst);
     },
     konsola(strona, gdzie) {
-      for (const b of strona.bledyKonsoli.splice(0)) stat.bledyKonsoli.push(gdzie + ': ' + b);
+      /* Brak połączenia z Google Fonts to nie błąd aplikacji: bez internetu jest czcionka systemowa (specyfikacja) */
+      for (const b of strona.bledyKonsoli.splice(0)) {
+        if (/fonts\.(googleapis|gstatic)\.com/.test(b) && /net::ERR_/.test(b)) { stat.inne['Brak połączenia z Google Fonts (czcionka zapasowa)'] = (stat.inne['Brak połączenia z Google Fonts (czcionka zapasowa)'] || 0) + 1; continue; }
+        stat.bledyKonsoli.push(gdzie + ': ' + b);
+      }
     },
     stat
   };

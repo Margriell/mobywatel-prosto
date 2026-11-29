@@ -1,5 +1,5 @@
 /* =====================================================================
-   mObywatel Prosto — szkielet aplikacji (etap 2 z poprawkami).
+   mObywatel Prosto – szkielet aplikacji (etap 2 z poprawkami).
    Każdy ekran ma własny adres (#/dokumenty, #/uslugi …).
    Parametry: ?osoba=halina|tomasz|ola, ?reset=1.
    Zwykły skrypt (bez modułów, bez fetch, bez iframe): działa po dwukliku
@@ -76,7 +76,7 @@
   function ikona(nazwa, klasa) {
     return '<svg' + (klasa ? ' class="' + klasa + '"' : '') + ' viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (IKONY[nazwa] || '') + '</svg>';
   }
-  /* Sylwetka auta w kolorze pojazdu (zamiast zdjęcia na karcie Moje pojazdy) — własny rysunek */
+  /* Sylwetka auta w kolorze pojazdu (zamiast zdjęcia na karcie Moje pojazdy) – własny rysunek */
   function sylwetkaAuta(kolor) {
     return '<svg class="sylwetka" viewBox="0 0 64 40" aria-hidden="true" focusable="false" style="color:' + (kolor || '#5A6275') + '">' +
       '<ellipse class="cien" cx="32" cy="36.6" rx="29" ry="2.4"/>' +
@@ -127,7 +127,7 @@
     return s + '</svg>';
   }
 
-  /* Własne ikony dokumentów (prawy górny róg karty) — bez godła i oficjalnych znaków */
+  /* Własne ikony dokumentów (prawy górny róg karty) – bez godła i oficjalnych znaków */
   var IKONY_DOKUMENTOW = {
     dowod: '<path d="M12 2.6 4.6 5.6v5.9c0 4.6 3.1 8.3 7.4 9.9 4.3-1.6 7.4-5.3 7.4-9.9V5.6z"/><rect x="8.6" y="8.4" width="6.8" height="6.4" rx="1.3"/><path d="M12 8.4v6.4M8.6 11.6h6.8"/>',
     prawko: '<circle cx="12" cy="12" r="9.4"/><circle cx="12" cy="12" r="2.6"/><path d="M2.8 10.6 9.5 11.4M14.5 11.4l6.7-.8M12 14.6v6.8"/>',
@@ -157,10 +157,10 @@
     return '<svg class="kod-paski" viewBox="0 0 ' + x + ' 40" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' + paski + '</svg>';
   }
 
-  /* Wzory giloszowe (jak na prawdziwych dokumentach) — każdy dokument ma własny układ linii:
-     mDowód — rozeta i fale, mPrawo jazdy — koncentryczne kręgi, mLegitymacja studencka — siatka
-     przeplatanych fal, mLegitymacja emeryta-rencisty — wstęgi, Karta Dużej Rodziny — splecione
-     pierścienie, Moje pojazdy — szprychy koła i bieżnik opony.
+  /* Wzory giloszowe (jak na prawdziwych dokumentach) – każdy dokument ma własny układ linii:
+     mDowód – rozeta i fale, mPrawo jazdy – koncentryczne kręgi, mLegitymacja studencka – siatka
+     przeplatanych fal, mLegitymacja emeryta-rencisty – wstęgi, Karta Dużej Rodziny – splecione
+     pierścienie, Moje pojazdy – szprychy koła i bieżnik opony.
      Jasne linie są bardzo słabe (krzyżują się najwyżej dwie), ciemne tylko zwiększają kontrast:
      biały tekst ma min. 4,5:1 także w najjaśniejszym miejscu karty, nawet podczas błysku. */
   function ustawGilosz() {
@@ -251,7 +251,7 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[z];
     });
   }
-  /* Bez polskich znaków i małymi literami — dla wyszukiwarki (i później asystenta) */
+  /* Bez polskich znaków i małymi literami – dla wyszukiwarki (i później asystenta) */
   function normalizuj(t) {
     return String(t).toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '');
   }
@@ -280,7 +280,7 @@
   var rozmowa = [];       /* rozmowa z asystentem (do końca wizyty) */
   var szkice = {};        /* odpowiedzi w krokach spraw, zanim zostaną wysłane */
   /* Sprawy w toku, rozmowa i ekran Gotowe przetrwają odświeżenie strony: trzymamy je w pamięci
-     tej karty przeglądarki (sessionStorage, w try/catch) — do końca wizyty, jak rozmowa */
+     tej karty przeglądarki (sessionStorage, w try/catch) – do końca wizyty, jak rozmowa */
   var KLUCZ_SESJI = 'mobywatel-prosto-sesja';
   function zapiszSesje() {
     try {
@@ -513,17 +513,17 @@
     if (d.rodzaj === 'pojazdy') return '<div class="karta-zdjecie auto" aria-hidden="true">' + sylwetkaAuta(d.pojazd && d.pojazd.kolorAuta) + '</div>';
     return '<div class="karta-zdjecie" aria-hidden="true">' + portret(o.id) + '</div>';
   }
-  /* tryb: 'przod' (z przodu portfela), 'tyl' (karta z tyłu — przycisk), 'szczegoly',
+  /* tryb: 'przod' (z przodu portfela), 'tyl' (karta z tyłu – przycisk), 'szczegoly',
      'podglad' i 'tyl-podglad' (podgląd w ustawieniach, bez klikania), 'mala' (układ Małe karty) */
   function kartaDokumentu(o, d, tryb) {
     var klasa = 'karta k-' + d.kolor;
     /* W portfelu krótsza nazwa (np. „mLegitymacja emeryta”), pełna w szczegółach */
     var nazwa = '<span class="karta-nazwa">' + (tryb === 'szczegoly' ? d.nazwa : d.nazwaKrotka || d.nazwa) + '</span>';
-    /* Pasek karty: nazwa, status i własna ikona dokumentu — ten sam układ na każdej karcie */
+    /* Pasek karty: nazwa, status i własna ikona dokumentu – ten sam układ na każdej karcie */
     var gora = nazwa + statusKarty(d) + ikonaDokumentu(d.rodzaj);
     if (tryb === 'tyl') {
       return '<div class="' + klasa + ' tyl" data-id="' + d.id + '">' +
-        '<button type="button" class="karta-gora" data-akcja="na-przod" data-id="' + d.id + '" aria-label="Pokaż ' + biernik(d.nazwa) + ' na przodzie. ' + d.status + '">' +
+        '<button type="button" class="karta-gora" data-akcja="na-przod" data-id="' + d.id + '" aria-label="Pokaż ' + biernik(d.nazwa) + ' na górze. ' + d.status + '">' +
           gora + '</button></div>';
     }
     if (tryb === 'tyl-podglad') {
@@ -532,7 +532,8 @@
     if (tryb === 'mala') {
       return '<a class="' + klasa + ' mala" href="#/dokument/' + d.id + '">' + nazwa + statusKarty(d) + '</a>';
     }
-    var cialo = '<div class="karta-cialo">' + zdjecieKarty(o, d) + '<dl class="karta-pola">' + d.pola.map(poleKarty).join('') + '</dl></div>' +
+    /* Karta na górze portfela przy tekście Bardzo dużym: 4 najważniejsze pola (reszta i kod kreskowy w szczegółach) */
+    var cialo = '<div class="karta-cialo">' + zdjecieKarty(o, d) + '<dl class="karta-pola">' + d.pola.map(function (p, i) { var h = poleKarty(p); return tryb === 'przod' && i >= 4 ? h.replace('class="karta-pole', 'class="karta-pole dodatkowe') : h; }).join('') + '</dl></div>' +
       (d.kod ? '<div class="karta-kod" role="img" aria-label="Kod kreskowy, numer ' + d.kod + '">' + kodKreskowy(d.kod) + '<span aria-hidden="true">' + d.kod + '</span></div>' : '');
     var przycisk = '';
     if (tryb === 'przod') przycisk = '<a class="btn-pokaz" href="#/dokument/' + d.id + '" aria-label="Pokaż szczegóły: ' + d.nazwa + '">' + ikona('oko') + 'Pokaż szczegóły</a>';
@@ -562,22 +563,27 @@
     if (uklad === 'lista') return '<ul class="lista portfel-lista">' + docs.map(wierszDokumentu).join('') + '</ul>';
     if (uklad === 'male') return '<ul class="male-karty">' + docs.map(function (d) { return '<li>' + kartaDokumentu(o, d, 'mala') + '</li>'; }).join('') + '</ul>';
     var przod = idPrzodu(o, docs);
-    /* Z przodu pierwszy dokument; tuż za nim drugi, dalej kolejne (wyżej na ekranie) */
-    var stos = docs.filter(function (d) { return d.id !== przod; }).reverse().concat([znajdz(docs, przod)]);
-    return '<div class="portfel" id="portfel">' + stos.map(function (d) {
-      return kartaDokumentu(o, d, d.id === przod ? 'przod' : 'tyl');
-    }).join('') + '</div>';
+    /* Na górze wybrana karta w całości; pod nią „Inne dokumenty” – paski z górną częścią kart (kolejność z „Zarządzaj”) */
+    var reszta = docs.filter(function (d) { return d.id !== przod; });
+    return '<div class="portfel" id="portfel">' + kartaDokumentu(o, znajdz(docs, przod), 'przod') +
+      (reszta.length ? '<h2 class="inne-dokumenty">Inne dokumenty</h2><div class="stos-paskow">' +
+        reszta.map(function (d) { return kartaDokumentu(o, d, 'tyl'); }).join('') + '</div>' : '') + '</div>';
   }
-  /* Paski kart z tyłu mają zawsze równą wysokość (długa nazwa zawija się, a portfel się nie rozjeżdża) */
+  /* Paski „Inne dokumenty” mają zawsze równą widoczną wysokość (długa nazwa zawija się, a portfel się nie rozjeżdża).
+     Każdy pasek poza ostatnim ma u dołu zakładkę, na którą nachodzi następny pasek. */
   function wyrownajPaski() {
     var paski = Array.prototype.slice.call(document.querySelectorAll('.portfel .karta.tyl > .karta-gora'));
     paski.forEach(function (p) { p.style.minHeight = ''; });
-    var max = 0;
-    paski.forEach(function (p) { max = Math.max(max, p.getBoundingClientRect().height); });
-    paski.forEach(function (p) { p.style.minHeight = Math.ceil(max) + 'px'; });
+    var max = 0, zakladka = [];
+    paski.forEach(function (p, i) {
+      var nast = paski[i + 1] && paski[i + 1].parentNode;
+      zakladka[i] = nast ? -parseFloat(getComputedStyle(nast).marginTop) || 0 : 0;
+      max = Math.max(max, p.getBoundingClientRect().height - zakladka[i]);
+    });
+    paski.forEach(function (p, i) { p.style.minHeight = Math.ceil(max + zakladka[i]) + 'px'; });
   }
   window.addEventListener('resize', wyrownajPaski);
-  /* Dotknięcie karty z tyłu przesuwa ją na przód — płynnie (bez animacji przy „ogranicz ruch”) */
+  /* Dotknięcie karty z tyłu przesuwa ją na przód – płynnie (bez animacji przy „ogranicz ruch”) */
   function naPrzod(id) {
     var o = osoba();
     var stary = document.getElementById('portfel');
@@ -610,6 +616,10 @@
     }
     var btn = przodEl && przodEl.querySelector('.btn-pokaz');
     if (btn) btn.focus({ preventScroll: true });
+    /* Ekran wraca do góry: widać całą wybraną kartę z przyciskiem „Pokaż szczegóły” */
+    var kontener = getComputedStyle(tresc).overflowY === 'auto' ? tresc : null;
+    var opcje = { top: 0, behavior: ruch ? 'smooth' : 'auto' };
+    if (kontener) kontener.scrollTo(opcje); else window.scrollTo(opcje);
   }
   function kartyUwagi(o) {
     var l = uwagiOsoby(o);
@@ -632,11 +642,11 @@
   }
   function wierszUslugi(u) {
     if (u.sprawa) {
-      return wierszListy(u.href || '#/sprawa/' + u.sprawa, null, u.nazwa, u.opis, '<span class="etykieta-dziala">' + ikona('ok') + 'Działa w prototypie</span>');
+      return wierszListy(u.href || '#/sprawa/' + u.sprawa, null, u.nazwa, u.opis, plakietkaUslugi(u.sprawa));
     }
     return wierszListy('data-akcja="niedostepne" data-nazwa="' + esc(u.nazwa) + '"', null, u.nazwa, u.opis);
   }
-  /* Gotowe pytania osoby: { tekst, pytanie } — pytanie może być dłuższe niż napis (np. przykładowy SMS) */
+  /* Gotowe pytania osoby: { tekst, pytanie } – pytanie może być dłuższe niż napis (np. przykładowy SMS) */
   function przyciskiPodpowiedzi(pytania) {
     return pytania.map(function (p) {
       return '<li><button type="button" class="podpowiedz" data-akcja="zapytaj" data-pytanie="' + esc(p.pytanie || p.tekst) + '">' + esc(p.tekst) + '</button></li>';
@@ -670,7 +680,7 @@
     };
   }
 
-  /* 2. Dopasuj do siebie — te same ustawienia co „Wygląd i dostępność” */
+  /* 2. Dopasuj do siebie – te same ustawienia co „Wygląd i dostępność” */
   function podglad() {
     var o = osoba();
     var docs = dokumentyOsoby(o);
@@ -678,8 +688,8 @@
     if (docs.length) {
       var przod = znajdz(docs, idPrzodu(o, docs));
       var reszta = docs.filter(function (d) { return d !== przod; });
-      stos = '<div class="portfel">' + (reszta.length ? kartaDokumentu(o, reszta[0], 'tyl-podglad') : '') +
-        kartaDokumentu(o, przod, 'podglad') + '</div>';
+      stos = '<div class="portfel">' + kartaDokumentu(o, przod, 'podglad') +
+        (reszta.length ? '<p class="inne-dokumenty">Inne dokumenty</p><div class="stos-paskow">' + kartaDokumentu(o, reszta[0], 'tyl-podglad') + '</div>' : '') + '</div>';
     }
     return '<div class="podglad" inert aria-hidden="true"><p class="podglad-etykieta">Podgląd</p>' +
       '<div class="tytul-strony"><span class="podglad-h">Dzień dobry, ' + o.wolacz + '</span>' +
@@ -804,7 +814,7 @@
     return {
       tytul: 'Zarządzaj dokumentami', uklad: 'pod', zakladka: 'dokumenty', rodzic: '#/dokumenty',
       html: '<section class="sekcja">' + wstep() + '<ul class="lista">' +
-        wierszListy('#/zarzadzaj/kolejnosc', 'strzalki', 'Kolejność dokumentów', 'Pierwszy dokument z listy będzie zawsze na przodzie.') +
+        wierszListy('#/zarzadzaj/kolejnosc', 'strzalki', 'Kolejność dokumentów', 'Pierwszy dokument z listy będzie zawsze na górze.') +
         wierszListy('#/zarzadzaj/usun', 'kosz', 'Usuń dokument', 'Usuń dokument z aplikacji.') +
         wierszListy('#/zarzadzaj/uklad', 'uslugi', 'Wybierz układ', 'Teraz: ' + NAZWY_UKLADOW[ukladOsoby(o)] + '.') +
         wierszListy('#/zarzadzaj/dodaj', 'plus', 'Dodaj dokument', 'Zobacz dokumenty, które możesz dodać.') +
@@ -822,14 +832,14 @@
       return '<li class="kolejnosc-wiersz">' +
         '<div class="kolejnosc-dokument"><span class="mini-karta k-' + d.kolor + '" aria-hidden="true"></span>' +
           '<span class="tekst"><span class="tytul-wiersza">' + (i + 1) + '. ' + d.nazwa + '</span>' +
-          (i === 0 ? '<span class="opis">' + (duze ? 'Zawsze z przodu portfela' : 'Zawsze pierwszy') + '</span>' : '') + '</span></div>' +
+          (i === 0 ? '<span class="opis">' + (duze ? 'Zawsze na górze portfela' : 'Zawsze pierwszy') + '</span>' : '') + '</span></div>' +
         '<div class="kolejnosc-przyciski">' + przycisk(-1, 'wGore', 'W górę', i === 0) + przycisk(1, 'wDol', 'W dół', i === docs.length - 1) + '</div></li>';
     }).join('');
   }
   function ekranKolejnosc() {
     var o = osoba();
     var docs = dokumentyOsoby(o);
-    var opis = 'Pierwszy dokument z listy będzie zawsze na przodzie. Taka kolejność jest na ekranie Dokumenty.';
+    var opis = 'Pierwszy dokument z listy będzie zawsze na górze. Taka kolejność jest na ekranie Dokumenty.';
     return {
       tytul: 'Kolejność dokumentów', uklad: 'pod', zakladka: 'dokumenty', rodzic: '#/zarzadzaj',
       html: '<section class="sekcja">' + wstep(docs.length ? opis : null) +
@@ -1070,7 +1080,7 @@
       '<button type="button" class="btn-czytaj btn-czytaj-odp" data-akcja="czytaj-wiadomosc" data-id="' + m.id + '">' + ikona('glosnik') + '<span>Przeczytaj na głos</span></button>' +
       '</div></li>';
   }
-  /* Sam tekst odpowiedzi — do czytania na głos i dla czytnika ekranu */
+  /* Sam tekst odpowiedzi – do czytania na głos i dla czytnika ekranu */
   function tekstWiadomosci(m) {
     var t = (m.zdania || []).slice();
     (m.fakty || []).forEach(function (f) { t.push(f[0] + ': ' + f[1] + '.'); });
@@ -1105,7 +1115,7 @@
     var ogl = document.getElementById('ogloszenia');
     if (ogl) ogl.textContent = 'Asystent: ' + tekstWiadomosci(m);
   }
-  /* Przewija tylko treść ekranu (albo stronę przy dużym powiększeniu) — nigdy ramki telefonu,
+  /* Przewija tylko treść ekranu (albo stronę przy dużym powiększeniu) – nigdy ramki telefonu,
      dzięki czemu dolny pasek zostaje zawsze na samym dole. blok: 'start' albo 'nearest' */
   function przewinDo(el, blok, plynnie) {
     if (!el) return;
@@ -1175,9 +1185,9 @@
         '</ul>' +
         '<h2>O prototypie</h2><div class="karta-info"><p class="mocne">' + ikona('info') + 'Prototyp konkursowy, dane fikcyjne.</p>' +
           '<ol class="wyrozniki">' +
-            '<li><b>Dopasuj do siebie</b> — rozmiar tekstu, motyw i tryb prosty ustawisz już na pierwszym ekranie.</li>' +
-            '<li><b>Widzisz wszystkie możliwości</b> — pełna lista usług z opisami i wyszukiwarką.</li>' +
-            '<li><b>Asystent prowadzi</b> — rozpoznaje sprawę i przeprowadza Cię przez widoczne kroki.</li>' +
+            '<li><b>Dopasuj do siebie</b> – rozmiar tekstu, motyw i tryb prosty ustawisz już na pierwszym ekranie.</li>' +
+            '<li><b>Widzisz wszystkie możliwości</b> – pełna lista usług z opisami i wyszukiwarką.</li>' +
+            '<li><b>Asystent prowadzi</b> – rozpoznaje sprawę i przeprowadza Cię przez widoczne kroki.</li>' +
           '</ol></div></section><div class="odstep-dol"></div>'
     };
   }
@@ -1231,7 +1241,7 @@
     }
     return {
       tytul: w.tytul, h1: esc(w.tytul), uklad: 'pod', zakladka: null, rodzic: '#/skrzynka',
-      /* Treść zawsze jako tekst (np. adres wpisany w sprawie C) — nigdy jako kod HTML */
+      /* Treść zawsze jako tekst (np. adres wpisany w sprawie C) – nigdy jako kod HTML */
       html: '<section class="sekcja">' + wstep() + '<p class="metryczka">' + esc(w.nadawca) + ' · ' + (w.data === D.dzis ? 'dziś' : esc(w.data)) + '</p>' +
         (st ? '<p class="status-pisma' + (st.ok ? ' ok' : '') + '">' + ikona(st.ok ? 'ok' : 'portfel') + '<span>' + esc(st.tekst) + '</span></p>' : '') +
         '<div class="pismo">' + (w.rodzaj ? '<p class="pismo-rodzaj">' + esc(w.rodzaj) + '</p>' : '') +
@@ -1268,7 +1278,7 @@
     delete szkice[osoba().id + ':' + id];
     delete zastosowaneParametry[id];
   }
-  /* Odpowiedzi przekazane w adresie (np. od asystenta albo ze szczegółów mDowodu) — stosowane raz */
+  /* Odpowiedzi przekazane w adresie (np. od asystenta albo ze szczegółów mDowodu) – stosowane raz */
   function zastosujParametry(id, p) {
     if (zastosowaneParametry[id] === location.hash) return;
     zastosowaneParametry[id] = location.hash;
@@ -1284,7 +1294,7 @@
     if (id === 'zameldowanie' && p.get('podstawa')) s.podstawa = p.get('podstawa');
   }
   /* Wejście z adresu w środek sprawy (albo powrót do zakończonej): bez wcześniejszych odpowiedzi
-     prowadzimy do pierwszego niewypełnionego kroku — nigdy do „Potwierdzam” ani fałszywego „Gotowe” */
+     prowadzimy do pierwszego niewypełnionego kroku – nigdy do „Potwierdzam” ani fałszywego „Gotowe” */
   var infoKroku = false;
   function brakujacyKrok(id, krok, o, s) {
     if (krok === SPRAWY_UI[id].kroki) return ostatnieZakonczenie[o.id + ':' + id] ? 0 : 1;
@@ -1390,8 +1400,9 @@
       (o.podpowiedz ? '<span class="pole-podpowiedz" id="' + id + '-opis">' + o.podpowiedz + '</span>' : '') + bladHtml(id) +
       '<input class="pole-tekst" id="' + id + '" name="' + nazwa + '" type="text" value="' + esc(wartosc === undefined || wartosc === null ? '' : wartosc) + '"' +
       (o.autocomplete ? ' autocomplete="' + o.autocomplete + '"' : ' autocomplete="off"') + (o.inputmode ? ' inputmode="' + o.inputmode + '"' : '') +
-      (o.zaznacz ? ' data-zaznacz="' + o.zaznacz + '"' : '') +
-      ' aria-describedby="' + (o.podpowiedz ? id + '-opis ' : '') + 'blad-' + id + '"></div>';
+      (o.zaznacz ? ' data-zaznacz="' + o.zaznacz + '"' : '') + (o.maska ? ' data-maska="' + o.maska + '"' : '') + (o.maxlength ? ' maxlength="' + o.maxlength + '"' : '') +
+      ' aria-describedby="' + (o.podpowiedz ? id + '-opis ' : '') + 'blad-' + id + (o.maska ? ' znak-' + id : '') + '">' +
+      (o.maska ? '<p class="podpowiedz-znaku" id="znak-' + id + '" role="status" hidden>' + ikona('info') + '<span></span></p>' : '') + '</div>';
   }
   /* Pole na dłuższy opis (kilka linijek) */
   function poleOpisu(id, nazwa, etykieta, wartosc, o) {
@@ -1427,7 +1438,7 @@
     var dowod = znajdz(o.dokumenty, 'dowod');
     return { imie: wartoscDok(dowod, 'Imię') + ' ' + wartoscDok(dowod, 'Nazwisko'), pesel: wartoscDok(dowod, 'PESEL'), seria: wartoscDok(dowod, 'Seria i numer dowodu') };
   }
-  /* Potwierdzenie przed wysłaniem — jak odcisk palca lub PIN */
+  /* Potwierdzenie przed wysłaniem – jak odcisk palca lub PIN */
   function oknoPotwierdzenia(id) {
     otworzOkno('<span class="ikona-kolo" aria-hidden="true">' + ikona('odcisk') + '</span>' +
       '<h2 id="okno-tytul">' + (KREATORY[id] && KREATORY[id].oknoTytul || 'Potwierdź odciskiem palca lub PIN-em') + '</h2>' +
@@ -1457,7 +1468,7 @@
   /* Po potwierdzeniu: skutki sprawy, wiadomość w Skrzynce, ekran Gotowe */
   var KROK_WYSYLKI = { zgubione: 3, samochod: 2, zameldowanie: 4 };
   function zakonczSprawe(id) {
-    /* Wysyłamy tylko z kroku potwierdzenia — drugie kliknięcie (już po wysłaniu) nic nie robi */
+    /* Wysyłamy tylko z kroku potwierdzenia – drugie kliknięcie (już po wysłaniu) nic nie robi */
     if (biezacyAdres().sciezka !== '/sprawa/' + id + '/krok-' + KROK_WYSYLKI[id]) return;
     var o = osoba(), w = wynikiOsoby(o), s = szkic(id), idW = id + '-' + Date.now();
     var z = KREATORY[id] ? KREATORY[id].zakoncz(o, w, s, idW) : id === 'zgubione' ? zakonczA(o, w, s) : id === 'samochod' ? zakonczB(o, w, s) : zakonczC(o, w, s);
@@ -1465,7 +1476,7 @@
     var wiadomosc = { id: idW, nowa: true, nadawca: wm.nadawca || 'mObywatel', tytul: wm.tytul || z.tytulWiadomosci, data: D.dzis, tresc: wm.tresc || z.trescWiadomosci,
       metryczka: wm.metryczka, sekcje: wm.sekcje, rodzaj: wm.rodzaj };
     w.wiadomosci.unshift(wiadomosc);
-    /* Dokumenty z urzędu (np. odpis aktu) — osobne wiadomości nad potwierdzeniem */
+    /* Dokumenty z urzędu (np. odpis aktu) – osobne wiadomości nad potwierdzeniem */
     (z.inne || []).forEach(function (m, i) { w.wiadomosci.unshift(Object.assign({ id: idW + '-' + (i + 1), nowa: true, data: D.dzis }, m)); });
     delete z.inne;
     z.fakty = (z.fakty || []).filter(Boolean);
@@ -1571,10 +1582,10 @@
     if (reszta.length) {
       html += '<h2>Tego nie zrobimy za Ciebie</h2><ul class="info-lista">' + reszta.map(function (x) {
         if (x === 'karty') {
-          return '<li><p><b>Karty płatnicze</b> — zastrzeż je od razu w banku albo pod numerem 828 828 828.</p>' +
+          return '<li><p><b>Karty płatnicze</b> – zastrzeż je od razu w banku albo pod numerem 828 828 828.</p>' +
             '<a class="btn drugi" href="tel:828828828">' + ikona('telefon') + 'Zadzwoń i zastrzeż karty: 828 828 828</a></li>';
         }
-        return '<li><p><b>' + N[x].rzecz + '</b> — ' + GDZIE_ZGLOSIC[x] + '</p></li>';
+        return '<li><p><b>' + N[x].rzecz + '</b> – ' + GDZIE_ZGLOSIC[x] + '</p></li>';
       }).join('') + '</ul>';
     }
     html += dostepne.length ?
@@ -1617,40 +1628,67 @@
       tytulWiadomosci: 'Potwierdzenie: zgłoszenie utraty dokumentów',
       trescWiadomosci: ['Zgłoszenie z dnia ' + D.dzis + ' zostało przyjęte.'].concat(dz.map(function (x) {
         var d = DZIALANIA_A[x];
-        return (x === 'prawko' ? 'Utrata prawa jazdy' : x === 'dowod' ? 'Dowód osobisty' : 'PESEL') + ' — ' + d.zrobione + '.';
+        return (x === 'prawko' ? 'Utrata prawa jazdy' : x === 'dowod' ? 'Dowód osobisty' : 'PESEL') + ' – ' + d.zrobione + '.';
       })).concat(dz.indexOf('dowod') >= 0 ? ['Unieważnienia dowodu nie da się cofnąć. Złóż wniosek o nowy dowód.'] : [])
         .concat(dz.indexOf('pesel') >= 0 ? ['Zastrzeżenie PESEL cofniesz w każdej chwili w aplikacji mObywatel.'] : [])
     };
   }
 
-  /* ---------- SPRAWA B: Mój samochód — OC i badanie techniczne (3 kroki) ---------- */
+  /* ---------- SPRAWA B: Mój samochód – OC i badanie techniczne (3 kroki) ---------- */
   function pojazdOsoby(o) {
     var d = znajdz(dokumentyOsoby(o), 'pojazdy');
     return d && d.pojazd ? d : null;
   }
   function opisPrzypomnienia(o, p) {
     var t = [];
-    if (p.oc) t.push('OC — ' + p.oc);
-    if (p.badanie) t.push('badanie — ' + p.badanie);
+    if (p.oc) t.push('OC – ' + p.oc);
+    if (p.badanie) t.push('badanie – ' + p.badanie);
     return 'Przypomnienie ustawione: ' + t.join(', ') + ' (' + (p.sposob === 'sms' ? 'SMS' : 'powiadomienie w aplikacji') + ').';
   }
+  /* Osoba bez auta: uczciwa informacja (bez licznika kroków) i drogi dalej – nigdy z powrotem na listę usług */
   function bezPojazdu() {
-    return ekranKroku('samochod', 1, 'Mój samochód',
-      '<div class="pusty-stan"><p><b>Nie masz zarejestrowanego pojazdu w aplikacji.</b></p><p>Sprawy kierowców znajdziesz w Usługach.</p>' +
-      '<div class="przyciski-pion"><a class="btn glowny" href="#/uslugi/samochod">' + ikona('auto') + 'Usługi: Samochód</a>' +
-      '<a class="btn drugi" href="#/dokumenty">' + ikona('dokumenty') + 'Wróć do Dokumentów</a></div></div>');
+    return {
+      tytul: 'OC i badanie techniczne', uklad: 'pod', zakladka: 'uslugi', rodzic: '#/uslugi',
+      html: '<section class="sekcja">' + wstep() + '<div class="pusty-stan"><p><b>Ta usługa pokazuje OC i badanie techniczne pojazdów zarejestrowanych na Ciebie. Nie masz takiego pojazdu.</b></p>' +
+        '<div class="przyciski-pion"><a class="btn glowny" href="#/sprawa/kupno-auta">' + ikona('lupa') + 'Sprawdź historię dowolnego pojazdu</a>' +
+        przyciskUOsoby('tomasz', '#/sprawa/samochod') +
+        '<a class="btn drugi" href="#/dokumenty">' + ikona('dokumenty') + 'Wróć do Dokumentów</a></div></div></section><div class="odstep-dol"></div>'
+    };
+  }
+  /* „Zobacz, jak to działa u Tomasza” – zmienia osobę i otwiera tę samą usługę */
+  var DOPELNIACZ = { halina: 'Haliny', tomasz: 'Tomasza', ola: 'Oli' };
+  function przyciskUOsoby(kto, cel, glowny) {
+    return '<button type="button" class="btn ' + (glowny === false ? 'drugi' : 'drugi') + '" data-akcja="u-osoby" data-osoba="' + kto + '" data-cel="' + cel + '">' + ikona('rodzina') + 'Zobacz, jak to działa u ' + DOPELNIACZ[kto] + '</button>';
+  }
+  /* Czy ta osoba może załatwić sprawę (dla uczciwej plakietki w Usługach) */
+  function mozeOsoba(o, id) {
+    if (id === 'samochod') return !!pojazdOsoby(o);
+    var def = KREATORY[id];
+    if (!def || !def.brak) return true;
+    return !def.brak(o, szkice[o.id + ':' + id] || {}, id === 'stluczka' ? 2 : 1);
+  }
+  function plakietkaUslugi(id) {
+    var o = osoba();
+    if (mozeOsoba(o, id)) return '<span class="etykieta-dziala">' + ikona('ok') + 'Działa w prototypie</span>';
+    var inni = D.kolejnoscOsob.filter(function (x) { return x !== o.id && mozeOsoba(D.osoby[x], id); });
+    var tekst = inni.length ? 'Działa w prototypie u ' + DOPELNIACZ[inni[0]] : (KREATORY[id] && KREATORY[id].etykietaBraku ? KREATORY[id].etykietaBraku(o) : 'Już załatwione');
+    return '<span class="etykieta-dziala inna">' + ikona('info') + tekst + '</span>';
   }
   function sprawaB1(o, s) {
     var d = pojazdOsoby(o);
     if (!d) return bezPojazdu();
     var p = d.pojazd, przyp = wynikiOsoby(o).przypomnienie;
-    return ekranKroku('samochod', 1, 'Mój samochód',
-      daneHtml([['Marka i model', p.marka], ['Numer rejestracyjny', p.numer]]) +
+    return ekranKroku('samochod', 1, 'OC i badanie techniczne',
+      daneHtml([['Marka i model', p.marka], ['Numer rejestracyjny', p.numer], ['Ubezpieczyciel', p.ubezpieczyciel + ', polisa ' + p.polisa]]) +
       '<h2>Terminy</h2><ul class="statusy">' +
-        '<li class="status-wiersz pilne">' + ikona('uwaga') + '<span><b>OC ważne do ' + p.oc + '</b> — zostało ' + p.ocDni + ' dni</span></li>' +
-        '<li class="status-wiersz ok">' + ikona('ok') + '<span><b>Badanie techniczne ważne do ' + p.badanie + '</b> — w porządku</span></li></ul>' +
+        '<li class="status-wiersz pilne">' + ikona('uwaga') + '<span><b>OC ważne do ' + p.oc + '</b> – zostało ' + p.ocDni + ' dni</span></li>' +
+        '<li class="status-wiersz ok">' + ikona('ok') + '<span><b>Badanie techniczne ważne do ' + p.badanie + '</b> – w porządku</span></li></ul>' +
       (przyp ? '<p class="komunikat-ok statyczny">' + ikona('dzwonek') + '<span>' + opisPrzypomnienia(o, przyp) + '</span></p>' : '') +
-      '<div class="przyciski-pion"><a class="btn glowny" href="#/sprawa/samochod/krok-2">' + ikona('dzwonek') + (przyp ? 'Zmień przypomnienie' : 'Przypomnij mi 7 dni przed terminem') + '</a></div>',
+      '<p class="z-asystenta">' + ikona('info') + '<span>Umowa OC zwykle przedłuża się automatycznie na kolejne 12 miesięcy, jeśli jej nie wypowiesz najpóźniej w ostatnim dniu jej trwania. ' +
+        'Chcesz zmienić ubezpieczyciela? Wypowiedz umowę wcześniej.</span></p>' +
+      '<div class="przyciski-pion"><a class="btn glowny" href="#/sprawa/samochod/krok-2">' + ikona('dzwonek') + (przyp ? 'Zmień przypomnienie' : 'Przypomnij mi przed terminem') + '</a>' +
+        '<a class="btn drugi" href="#/sprawa/samochod/historia">' + ikona('lupa') + 'Sprawdź historię pojazdu</a>' +
+        '<a class="btn drugi" href="#/sprawa/stluczka">' + ikona('uwaga') + 'Zgłoś stłuczkę</a></div>',
       { zAsystenta: s.zAsystenta });
   }
   function sprawaB2(o, s) {
@@ -1690,7 +1728,7 @@
   }
 
   /* ---------- SPRAWA C: Zameldowanie na pobyt stały (5 kroków) ---------- */
-  function adresSzkicu(a) { return a && a.ulica ? window.ASYSTENT.adresTekst(a) : ''; }
+  function adresSzkicu(a) { return a && a.dom ? window.ASYSTENT.adresTekst(a) : ''; }
   function sprawaC1(o, s) {
     var a = s.adres || {};
     var wyslany = wynikiOsoby(o).zameldowanie;
@@ -1699,10 +1737,11 @@
       (wyslany ? '<p class="z-asystenta">' + ikona('info') + '<span>Wniosek o zameldowanie wysłano ' + wyslany.data + '. Możesz wysłać nowy, jeśli znów się przeprowadzasz.</span></p>' : '') +
       '<form class="krok-formularz" data-sprawa="zameldowanie" data-krok="1" novalidate>' +
         '<p class="podtytul">Wpisz adres, pod którym mieszkasz na stałe.</p>' +
-        poleTekstowe('m-ulica', 'ulica', 'Ulica i numer domu', a.ulica, { autocomplete: 'address-line1', podpowiedz: 'Na przykład: ul. Lipowa 5' }) +
+        poleTekstowe('m-ulica', 'ulica', 'Ulica (jeśli jest)', a.ulica, { autocomplete: 'address-line1', maska: 'ulica', podpowiedz: 'Na przykład: ul. Lipowa. Numer domu wpisz niżej.' }) +
+        poleTekstowe('m-dom', 'dom', 'Numer domu', a.dom, { maska: 'numer', podpowiedz: 'Na przykład: 5 albo 12A' }) +
         poleTekstowe('m-mieszkanie', 'mieszkanie', 'Numer mieszkania (jeśli jest)', a.mieszkanie, { autocomplete: 'address-line2' }) +
-        poleTekstowe('m-kod', 'kod', 'Kod pocztowy', a.kod, { autocomplete: 'postal-code', inputmode: 'numeric', podpowiedz: 'Na przykład: 80-180' }) +
-        poleTekstowe('m-miejscowosc', 'miejscowosc', 'Miejscowość', a.miejscowosc, { autocomplete: 'address-level2' }) +
+        poleTekstowe('m-kod', 'kod', 'Kod pocztowy', a.kod, { autocomplete: 'postal-code', inputmode: 'numeric', maska: 'kod', podpowiedz: 'Wpisz 5 cyfr – myślnik dodamy sami, np. 80-180' }) +
+        poleTekstowe('m-miejscowosc', 'miejscowosc', 'Miejscowość', a.miejscowosc, { autocomplete: 'address-level2', maska: 'nazwa' }) +
         przyciskDalej('Dalej') + '</form>',
       { zAsystenta: s.zAsystenta });
   }
@@ -1751,7 +1790,7 @@
         'Urząd sprawdzi wniosek. Odpowiedź dostaniesz w Skrzynce.']
     };
   }
-  /* Litera w dowolnym alfabecie (także cyrylica) — nazwa ulicy i miejscowości nie może być z samych znaków i emoji */
+  /* Litera w dowolnym alfabecie (także cyrylica) – nazwa ulicy i miejscowości nie może być z samych znaków i emoji */
   var LITERA = (function () {
     try { return new RegExp('\\p{L}', 'u'); } catch (e) { return /[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF]/; }
   })();
@@ -1791,16 +1830,17 @@
     },
     'zameldowanie-1': function (o, s, zaznaczone, tekst, blad) {
       function czysty(n) { return tekst(n).replace(/\s+/g, ' '); }
-      var a = { ulica: czysty('ulica'), mieszkanie: czysty('mieszkanie'), kod: czysty('kod'), miejscowosc: czysty('miejscowosc') };
+      var a = { ulica: czysty('ulica'), dom: czysty('dom').replace(/^(nr\.?|numer)\s*/i, ''), mieszkanie: czysty('mieszkanie'), kod: czysty('kod'), miejscowosc: czysty('miejscowosc') };
       /* Kod pocztowy: także „21 100” i „21–100” (spacja, półpauza) */
       var kod = a.kod.replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, '');
       var ile = 0;
       function zle(pole, opis) { blad(pole, opis); ile++; }
-      if (!a.ulica) zle('m-ulica', 'Wpisz ulicę i numer domu, np. ul. Lipowa 5.');
-      else if (a.ulica.length > 100) zle('m-ulica', 'Ten adres jest za długi. Wpisz najwyżej 100 znaków, np. ul. Lipowa 5.');
-      else if (!LITERA.test(a.ulica)) zle('m-ulica', 'Wpisz nazwę ulicy albo miejscowości i numer domu, np. ul. Lipowa 5.');
-      else if (!/\d/.test(a.ulica)) zle('m-ulica', 'Dopisz numer domu, np. ul. Lipowa 5.');
-      /* „m. 5”, „lok. 5”, „/5” — zostawiamy sam numer */
+      /* Ulica nieobowiązkowa (miejscowości bez ulic); numer domu osobno */
+      if (a.ulica.length > 100) zle('m-ulica', 'Ta nazwa jest za długa. Wpisz najwyżej 100 znaków, np. ul. Lipowa.');
+      else if (a.ulica && !LITERA.test(a.ulica)) zle('m-ulica', 'Wpisz nazwę ulicy literami, np. ul. Lipowa.');
+      if (!a.dom) zle('m-dom', 'Wpisz numer domu, np. 5 albo 12A.');
+      else if (!/^\d{1,4}[a-zA-Z]?(\/\d{1,4}[a-zA-Z]?)?$/.test(a.dom)) zle('m-dom', 'Wpisz sam numer domu, np. 5, 12A albo 12/14.');
+      /* „m. 5”, „lok. 5”, „/5” – zostawiamy sam numer */
       a.mieszkanie = a.mieszkanie.replace(/^(m\.?|lok\.?|lokal|mieszk\.?|mieszkanie|nr\.?|\/)\s*/i, '');
       if (a.mieszkanie && !/^[0-9]{1,4}[a-zA-Z]?$/.test(a.mieszkanie)) zle('m-mieszkanie', 'Wpisz sam numer mieszkania, np. 5.');
       if (!a.kod) zle('m-kod', 'Wpisz kod pocztowy, np. 80-180.');
@@ -1836,7 +1876,7 @@
 
   /* Nowe sprawy z sprawy.js: każda dostaje licznik kroków, krok wysyłki i ekrany dodatkowe */
   var NOWE = window.NOWE_SPRAWY ? window.NOWE_SPRAWY({
-    D: D, ikona: ikona, esc: esc, odmiana: odmiana, znajdz: znajdz, LITERA: LITERA,
+    D: D, ikona: ikona, esc: esc, odmiana: odmiana, znajdz: znajdz, LITERA: LITERA, uOsoby: function (k, c) { return przyciskUOsoby(k, c); },
     wyniki: wynikiOsoby, dokumenty: dokumentyOsoby, daneOsoby: daneOsoby, pojazd: pojazdOsoby,
     grupaPol: grupaPol, opcjaPola: opcjaPola, poleTekstowe: poleTekstowe, poleOpisu: poleOpisu, bladHtml: bladHtml,
     daneHtml: daneHtml, podsumowanie: podsumowanie, sprawdzDate: sprawdzDate, numer: numerSprawy
@@ -1897,7 +1937,7 @@
     return { sciezka: i < 0 ? h : h.slice(0, i), parametry: new URLSearchParams(i < 0 ? '' : h.slice(i + 1)) };
   }
 
-  /* Głębokość historii — „Wstecz” cofa w aplikacji, a na pierwszym ekranie idzie do ekranu nadrzędnego */
+  /* Głębokość historii – „Wstecz” cofa w aplikacji, a na pierwszym ekranie idzie do ekranu nadrzędnego */
   var glebokosc = 0, pierwszyEkran = true, otworzPodpowiedziPoWejsciu = false, komunikatPoPrzejsciu = null;
   function oznaczHistorie() {
     try {
@@ -1966,7 +2006,7 @@
     ustawPrzyciskMow();
     if (ekran.po) ekran.po();
 
-    /* Fokus na tytule ekranu (albo na komunikacie) — czytnik ekranu ogłasza nowy ekran */
+    /* Fokus na tytule ekranu (albo na komunikacie) – czytnik ekranu ogłasza nowy ekran */
     if (!pierwszeRysowanie || ekran.fokus) {
       var cel = tresc.querySelector('.komunikat-ok') || (ekran.fokus && tresc.querySelector(ekran.fokus)) || tresc.querySelector('h1');
       if (cel) cel.focus({ preventScroll: true });
@@ -2014,7 +2054,7 @@
   /* „Powiedz” nigdy nie milczy: „Słucham…” podczas nagrywania, a przy każdym błędzie jasny komunikat */
   var MOWA_MIKROFON = 'Zezwól na mikrofon w ustawieniach przeglądarki. Możesz też wpisać pytanie.';
   var MOWA_BEZ_MIKROFONU = 'Nie znaleziono mikrofonu. Podłącz mikrofon albo wpisz pytanie.';
-  var MOWA_CISZA = 'Nic nie słychać — spróbuj jeszcze raz.';
+  var MOWA_CISZA = 'Nic nie słychać – spróbuj jeszcze raz.';
   var MOWA_INNY = 'Nie udało się rozpoznać mowy. Spróbuj jeszcze raz albo wpisz pytanie.';
   var statusMowy = document.getElementById('status-mowy');
   function pokazStatusMowy(tekst) {
@@ -2055,7 +2095,7 @@
       else if (blad && blad !== 'no-speech' && blad !== 'aborted') oknoInformacja('Mówienie', MOWA_INNY);
       else if (!recznie) oknoInformacja('Mówienie', MOWA_CISZA);
     };
-    /* Gdy przeglądarka w ogóle nie zacznie słuchać — też jasny komunikat, nigdy cisza */
+    /* Gdy przeglądarka w ogóle nie zacznie słuchać – też jasny komunikat, nigdy cisza */
     var straznik = setTimeout(function () {
       if (ruszylo || sluchanie !== r) return;
       r.onend = r.onresult = r.onerror = null;
@@ -2073,9 +2113,9 @@
   poleAsystenta.addEventListener('focus', otworzPodpowiedzi);
   poleAsystenta.addEventListener('click', otworzPodpowiedzi);
   poleAsystenta.addEventListener('input', ustawPrzyciskMow);
-  /* „Powiedz” (albo „Stop”) tylko po dotknięciu przycisku — Enter w pustym polu nic nie robi */
+  /* „Powiedz” (albo „Stop”) tylko po dotknięciu przycisku – Enter w pustym polu nic nie robi */
   przyciskMow.addEventListener('click', function (e) {
-    /* Enter w polu „klika” ten przycisk za nas (wysłanie formularza) — wtedy mikrofonu nie włączamy */
+    /* Enter w polu „klika” ten przycisk za nas (wysłanie formularza) – wtedy mikrofonu nie włączamy */
     var zEntera = e.detail === 0 && document.activeElement === poleAsystenta;
     if (sluchanie || !poleAsystenta.value.trim()) {
       e.preventDefault();
@@ -2124,7 +2164,7 @@
     otworzOkno('<span class="ikona-kolo" aria-hidden="true">' + ikona('info') + '</span><h2 id="okno-tytul">' + tytulOkna + '</h2><p>' + tekst + '</p>' +
       '<div class="przyciski-pion"><button type="button" class="btn glowny" data-akcja="zamknij-okno">Zamknij</button></div>');
   }
-  /* Usuń dokument — zawsze z potwierdzeniem */
+  /* Usuń dokument – zawsze z potwierdzeniem */
   function oknoUsun(id) {
     var d = znajdz(osoba().dokumenty, id);
     if (!d) return;
@@ -2146,7 +2186,7 @@
     if (/^\/dokument\//.test(biezacyAdres().sciezka)) wstecz('#/dokumenty');
     else pokaz();
   }
-  /* Fokus uwięziony w oknie: Tab z ostatniego przycisku wraca do pierwszego, Shift+Tab z pierwszego — do ostatniego */
+  /* Fokus uwięziony w oknie: Tab z ostatniego przycisku wraca do pierwszego, Shift+Tab z pierwszego – do ostatniego */
   okno.addEventListener('keydown', function (e) {
     if (e.key !== 'Tab') return;
     var cele = Array.prototype.filter.call(okno.querySelectorAll('a[href], button:not([disabled])'), function (el) { return el.offsetParent !== null; });
@@ -2193,7 +2233,7 @@
     return t.split('\n').map(function (l) { return l.trim(); }).filter(Boolean)
       .map(function (l) { return /[.!?:…”]$/.test(l) ? l : l + '.'; }).join(' ');
   }
-  /* Czyta ekran albo podany tekst (np. jedną odpowiedź asystenta). Głosy są w systemie — działa bez internetu */
+  /* Czyta ekran albo podany tekst (np. jedną odpowiedź asystenta). Głosy są w systemie – działa bez internetu */
   function przeczytaj(btn, tekst) {
     if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined') {
       oknoInformacja('Czytanie na głos', 'Ta przeglądarka nie umie czytać na głos. Spróbuj w Chrome, Edge albo Safari.');
@@ -2216,7 +2256,7 @@
   /* Safari na iPhonie pokazuje stan „wciśnięty” (:active) tylko, gdy strona nasłuchuje dotyku */
   document.addEventListener('touchstart', function () { /* nic */ }, { passive: true });
   /* Podwójne i potrójne kliknięcie działa jak jedno (wiele osób klika dwa razy z przyzwyczajenia):
-     drugie i kolejne kliknięcie z tej samej serii nic nie robi — nie przeskoczy kroku, nie wyśle
+     drugie i kolejne kliknięcie z tej samej serii nic nie robi – nie przeskoczy kroku, nie wyśle
      sprawy drugi raz i nie trafi w przycisk, który właśnie pojawił się w tym samym miejscu. */
   document.addEventListener('click', function (e) {
     if (e.detail > 1) { e.preventDefault(); e.stopImmediatePropagation(); }
@@ -2270,6 +2310,11 @@
       case 'potwierdz-wyslij': zakonczSprawe(el.getAttribute('data-sprawa')); break;
       case 'info': oknoInformacja(esc(el.getAttribute('data-tytul')), esc(el.getAttribute('data-tekst'))); break;
       case 'kreator': akcjaKreatora(el); break;
+      case 'u-osoby':
+        wybierzOsobe(el.getAttribute('data-osoba'));
+        komunikatPoPrzejsciu = 'Zmieniono osobę na: ' + osoba().imie + '.';
+        location.hash = el.getAttribute('data-cel');
+        break;
       case 'wyczysc-szukanie':
         var pole = document.getElementById('szukaj');
         if (pole) { pole.value = ''; pole.dispatchEvent(new Event('input')); pole.focus(); }
@@ -2313,6 +2358,48 @@
       wyslijKrok(f);
     }
   });
+  /* Maski pól: kod pocztowy – same cyfry, myślnik po dwóch cyfrach („21100” → „21-100”); nazwy (miejscowość, ulica,
+     imię) – tylko dozwolone znaki. Przy próbie wpisania innego znaku krótka, życzliwa podpowiedź przy polu. */
+  var MASKI = (function () {
+    var litera;
+    try { litera = new RegExp('[^\\p{L} .\\-\u2013]', 'gu'); } catch (e) { litera = /[^A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u0590-\u05FF .\-\u2013]/g; }
+    var zCyframi = new RegExp(litera.source.replace('[^', '[^0-9'), litera.flags);
+    var imie = new RegExp(litera.source.replace(' .', ' '), litera.flags);
+    return {
+      nazwa: { zle: litera, rada: 'Tu wpisz tylko litery, spację, myślnik albo kropkę.' },
+      ulica: { zle: zCyframi, rada: 'Tu wpisz nazwę ulicy: litery, cyfry, spację, myślnik albo kropkę. Numer domu wpisz niżej.' },
+      imie: { zle: imie, rada: 'Tu wpisz tylko litery.' },
+      numer: { zle: /[^0-9A-Za-z\/]/g, rada: 'Tu wpisz sam numer, np. 5, 12A albo 12/14.' },
+      kod: { zle: /[^0-9]/g, rada: 'Wpisz same cyfry – myślnik dodamy sami.' }
+    };
+  })();
+  function zastosujMaske(el) {
+    var m = MASKI[el.getAttribute('data-maska')];
+    if (!m) return;
+    var stara = el.value, nowa;
+    if (el.getAttribute('data-maska') === 'kod') {
+      var c = stara.replace(/[\s\-\u2010-\u2015\u2212]/g, '');
+      var cyfry = c.replace(/\D/g, '').slice(0, 5);
+      nowa = cyfry.length > 2 ? cyfry.slice(0, 2) + '-' + cyfry.slice(2) : cyfry;
+      var odrzucone = /\D/.test(c);
+    } else {
+      m.zle.lastIndex = 0;
+      nowa = stara.replace(m.zle, '');
+      odrzucone = nowa !== stara;
+    }
+    if (nowa !== stara) {
+      var poz = el.selectionStart === stara.length ? nowa.length : Math.max(0, Math.min(nowa.length, (el.selectionStart || 0) - (stara.length - nowa.length)));
+      el.value = nowa;
+      try { el.setSelectionRange(poz, poz); } catch (e) { /* nic */ }
+    }
+    var rada = document.getElementById('znak-' + el.id);
+    if (rada) {
+      if (odrzucone) { rada.querySelector('span').textContent = m.rada; rada.hidden = false; }
+      else if (stara.length) rada.hidden = true;
+    }
+  }
+  document.addEventListener('input', function (e) { if (e.target.getAttribute && e.target.getAttribute('data-maska')) zastosujMaske(e.target); }, true);
+
   /* Wpisanie daty (np. zameldowania) zaznacza pasującą opcję, np. „Od innego dnia” */
   document.addEventListener('input', function (e) {
     var z = e.target.getAttribute && e.target.getAttribute('data-zaznacz');
@@ -2336,17 +2423,22 @@
     var adres = el.id === 'm-ulica' && rozdzielAdres(czesci.join(', '));
     function wpisz(id, w) { var p = document.getElementById(id); if (p) { p.value = w; p.dispatchEvent(new Event('input', { bubbles: true })); } }
     if (adres) {
-      wpisz('m-ulica', adres.ulica); if (adres.mieszkanie) wpisz('m-mieszkanie', adres.mieszkanie); wpisz('m-kod', adres.kod); wpisz('m-miejscowosc', adres.miejscowosc);
+      var nr = adres.ulica.match(/^(.*?)\s*(\d{1,4}[a-zA-Z]?(?:\/\d{1,4}[a-zA-Z]?)?)$/);
+      wpisz('m-ulica', nr ? nr[1] : adres.ulica); if (nr) wpisz('m-dom', nr[2]);
+      if (adres.mieszkanie) wpisz('m-mieszkanie', adres.mieszkanie); wpisz('m-kod', adres.kod); wpisz('m-miejscowosc', adres.miejscowosc);
       var ogl = document.getElementById('ogloszenia');
       if (ogl) ogl.textContent = 'Wklejony adres rozdzieliliśmy na pola. Sprawdź je.';
       return;
     }
-    var start = el.selectionStart, koniec = el.selectionEnd, wklej = czesci.join(' ');
+    var wklej = czesci.join(' ');
+    var zNumerem = el.id === 'm-ulica' && wklej.match(/^(.*\D)\s+(\d{1,4}[a-zA-Z]?(?:\/\d{1,4}[a-zA-Z]?)?)$/);
+    if (zNumerem && document.getElementById('m-dom')) { wpisz('m-ulica', zNumerem[1].trim()); wpisz('m-dom', zNumerem[2]); return; }
+    var start = el.selectionStart, koniec = el.selectionEnd;
     el.value = el.value.slice(0, start) + wklej + el.value.slice(koniec);
     el.setSelectionRange(start + wklej.length, start + wklej.length);
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  /* Pola wyboru i opcje: zaznaczona opcja jest wyróżniona (nie tylko kolorem — także ramką i pogrubieniem) */
+  /* Pola wyboru i opcje: zaznaczona opcja jest wyróżniona (nie tylko kolorem – także ramką i pogrubieniem) */
   document.addEventListener('change', function (e) {
     var el = e.target;
     if ((el.type === 'checkbox' || el.type === 'radio') && el.closest('.opcja')) {
@@ -2400,7 +2492,7 @@
     wczytajSesje();
     window.addEventListener('pagehide', zapiszSesje);
     /* Dwie karty przeglądarki naraz: gdy druga karta coś zapisze, ta karta wczytuje te same dane
-       (osoba, wygląd, skutki spraw) — nic nie nadpisuje się starszą wersją */
+       (osoba, wygląd, skutki spraw) – nic nie nadpisuje się starszą wersją */
     window.addEventListener('storage', function (e) {
       if (e.key !== KLUCZ) return;
       var poprzednia = stan.osoba;

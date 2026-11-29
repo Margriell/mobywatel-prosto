@@ -1,5 +1,5 @@
 /* =====================================================================
-   mObywatel Prosto — wygląd.
+   mObywatel Prosto – wygląd.
    Wzór: warianty/makieta-dokumenty.html (kolory, czcionka, karty, nagłówek,
    dolny pasek, odstępy). Kolor mają tylko karty dokumentów; reszta to białe
    powierzchnie i jeden akcent (granat). Czerwień tylko dla spraw z terminem.
@@ -105,12 +105,12 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 
 /* ---------- Telefon: na telefonie pełny ekran, na komputerze i tablecie ramka ----------
    Ramka już od 481 px wysokości okna (typowe laptopy: 1366 × 768, 1536 × 864 z powiększeniem 125%);
-   niższe okno (np. powiększenie 200%) — cała strona się przewija, bez ramki. */
+   niższe okno (np. powiększenie 200%) – cała strona się przewija, bez ramki. */
 .ekran {
   width: 100%; height: 100vh; height: 100dvh;
   background: var(--tlo); color: var(--tekst);
   display: flex; flex-direction: column; position: relative; overflow: hidden;
-  overflow: clip; /* ramki nie da się przewinąć — dolny pasek zawsze na samym dole */
+  overflow: clip; /* ramki nie da się przewinąć – dolny pasek zawsze na samym dole */
 }
 .status { display: none; }
 @media (min-width: 31em) and (min-height: 30.01em) {
@@ -175,7 +175,7 @@ html, .tresc { scroll-padding-top: calc(var(--pasek-gora, 0px) + 8px); }
   .naglowek-akcje { gap: 0; }
   .ikona-btn { padding: 2px 3px; min-width: 56px; }
 }
-/* Podekrany: górny pasek z „Wstecz” (z napisem) i tytułem — przyklejony u góry, nie znika przy przewijaniu */
+/* Podekrany: górny pasek z „Wstecz” (z napisem) i tytułem – przyklejony u góry, nie znika przy przewijaniu */
 .naglowek-pod {
   position: sticky; top: 0; z-index: 4; min-height: 60px;
   padding: 6px 16px 6px 8px; justify-content: flex-start; gap: 0 4px;
@@ -249,7 +249,7 @@ h1:focus { outline: none; }
   :root:not([data-motyw="kontrast"]) .karta.przod::after { animation: blysk 8s ease-in-out 2s infinite; }
   @keyframes blysk { 0% { transform: translateX(-120%); } 16%, 100% { transform: translateX(120%); } }
 }
-/* Pasek karty: nazwa, status i ikona — widoczny także na kartach z tyłu.
+/* Pasek karty: nazwa, status i ikona – widoczny także na kartach z tyłu.
    Jeden układ na wszystkich kartach: przy tekście Standardowym status po prawej od nazwy,
    przy Dużym i Bardzo dużym zawsze pod nazwą. Ikona zawsze w prawym górnym rogu. */
 .karta-gora { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; gap: 4px 8px; }
@@ -268,12 +268,16 @@ h1:focus { outline: none; }
 :root[data-tekst="duzy"] .karta-gora, :root[data-tekst="bardzo-duzy"] .karta-gora { grid-template-columns: minmax(0, 1fr) auto; }
 :root[data-tekst="duzy"] .karta-status, :root[data-tekst="bardzo-duzy"] .karta-status { grid-column: 1; grid-row: 2; justify-self: start; }
 :root[data-tekst="duzy"] .karta-ikona, :root[data-tekst="bardzo-duzy"] .karta-ikona { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
-/* Portfel: karty z tyłu to przyciski „Pokaż … na przodzie”; widać ich pasek (min. 48 px) */
-.portfel .karta + .karta { margin-top: -30px; }
+/* Portfel: na górze wybrana karta w całości, pod nią „Inne dokumenty” – paski z górną częścią kart.
+   Każdy pasek to przycisk „Pokaż … na górze” (min. 48 px widoczne); kolejny lekko nachodzi na poprzedni,
+   ostatni ma zaokrąglony dół. */
+.portfel .inne-dokumenty { margin: 16px 0 8px; font-size: 16px; font-weight: 700; color: var(--tekst-2); line-height: 1.3; }
+.stos-paskow .karta + .karta { margin-top: -14px; }
 .karta.tyl { padding: 0; }
 .karta.tyl > .karta-gora {
-  width: 100%; padding: 12px 16px 42px; border: 0; background: none; color: inherit; text-align: left; line-height: 1.25;
+  width: 100%; padding: 12px 16px 26px; border: 0; background: none; color: inherit; text-align: left; line-height: 1.25;
 }
+.stos-paskow .karta.tyl:last-child > .karta-gora { padding-bottom: 12px; }
 .karta.tyl > button.karta-gora:focus-visible { outline: none; }
 .karta.tyl > button.karta-gora:focus-visible .karta-nazwa { outline: 3px solid #fff; outline-offset: 3px; border-radius: 4px; }
 /* Przód karty: zdjęcie i dane jak na dokumencie */
@@ -305,6 +309,9 @@ h1:focus { outline: none; }
 .karta-pola { flex: 1 1 13em; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 0; }
 .karta-pole { flex: 1 1 6.4em; }
 .karta-pole.dlugie { flex-basis: 100%; }
+/* Bardzo duży tekst: dane obok zdjęcia (karta z „Pokaż szczegóły” mieści się bez przewijania) */
+:root[data-tekst="bardzo-duzy"] .karta-pola { flex-basis: 8em; }
+:root[data-tekst="bardzo-duzy"] .portfel .karta.przod .karta-pole.dodatkowe, :root[data-tekst="bardzo-duzy"] .portfel .karta.przod .karta-kod { display: none; }
 .karta-pole dt { font-size: 16px; line-height: 1.25; }
 .karta-pole dd { margin: 0; font-weight: 700; font-size: 1rem; line-height: 1.25; }
 .pole-alarm {
@@ -482,6 +489,7 @@ h1:focus { outline: none; }
   font-size: 16px; font-weight: 700; color: var(--akcent); background: var(--akcent-jasny); border-radius: 12px; padding: 2px 10px 2px 6px;
 }
 .etykieta-dziala svg { width: 18px; height: 18px; }
+.etykieta-dziala.inna { color: var(--akcent); }
 .kategoria + .kategoria { margin-top: 20px; }
 .kategoria h2, .naglowek-sekcji { display: flex; align-items: center; gap: 8px; }
 .kategoria h2 svg, .naglowek-sekcji svg { width: 24px; height: 24px; color: var(--akcent); }
@@ -830,7 +838,8 @@ html, a, button, summary, label, input { -webkit-tap-highlight-color: transparen
 /* Ramki w wysokim kontraście nie zabierają miejsca: karta i status mają te same wymiary co w innych motywach */
 [data-motyw="kontrast"] .karta { padding: 11px 13px 13px; }
 [data-motyw="kontrast"] .karta.tyl { padding: 0; }
-[data-motyw="kontrast"] .karta.tyl > .karta-gora { padding: 12px 13px 39px; }
+[data-motyw="kontrast"] .karta.tyl > .karta-gora { padding: 12px 13px 26px; }
+[data-motyw="kontrast"] .stos-paskow .karta.tyl:last-child > .karta-gora { padding-bottom: 12px; }
 [data-motyw="kontrast"] .karta.mala { padding: 11px; }
 [data-motyw="kontrast"] .karta-status { background: #000; border: 0; box-shadow: inset 0 0 0 2px #fff; }
 [data-motyw="kontrast"] .karta-status.alarm { color: #FF9C92; box-shadow: inset 0 0 0 2px #FF9C92; }
@@ -898,6 +907,10 @@ html, a, button, summary, label, input { -webkit-tap-highlight-color: transparen
 .krok-nazwa-dodatkowa { color: var(--tekst-2); margin-bottom: 12px; line-height: 1.4; }
 .sekcja .dane + h2, .sekcja .dane + .z-asystenta, .sekcja .z-asystenta + .dane { margin-top: 14px; }
 [data-motyw="kontrast"] .status-pisma, [data-motyw="kontrast"] .zdjecie, [data-motyw="kontrast"] .wynik-pcc { border: 2px solid #fff; }
+
+.podpowiedz-znaku { display: flex; align-items: flex-start; gap: 6px; margin: 6px 0 0; color: var(--akcent); font-weight: 700; line-height: 1.4; }
+.podpowiedz-znaku[hidden] { display: none; }
+.podpowiedz-znaku svg { width: 20px; height: 20px; margin-top: .15em; flex: none; }
 
 /* ---------- Ogranicz ruch ---------- */
 @media (prefers-reduced-motion: reduce) {

@@ -287,16 +287,34 @@ module.exports = {
       await s.js(`(() => { const p = document.getElementById('m-ulica'); p.focus(); const dt = new DataTransfer(); dt.setData('text/plain', 'ul. Lipowa 5 m. 3\\n80-180 Gdańsk');
         p.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); return true; })()`);
       await czekaj(80);
-      const pola = await s.js(`['m-ulica', 'm-mieszkanie', 'm-kod', 'm-miejscowosc'].map((i) => document.getElementById(i).value)`);
-      W('Wklejony adres z dwóch linijek rozdziela się na pola', pola.join('|') === 'ul. Lipowa 5|3|80-180|Gdańsk', 'pola: ' + pola.map((p) => '„' + p + '”').join(', '), 'drobny');
+      const pola = await s.js(`['m-ulica', 'm-dom', 'm-mieszkanie', 'm-kod', 'm-miejscowosc'].map((i) => document.getElementById(i).value)`);
+      W('Wklejony adres z dwóch linijek rozdziela się na pola', pola.join('|') === 'ul. Lipowa|5|3|80-180|Gdańsk', 'pola: ' + pola.map((p) => '„' + p + '”').join(', '), 'drobny');
       await s.js(`(() => { const p = document.getElementById('m-ulica'); p.value = ''; p.focus(); const dt = new DataTransfer(); dt.setData('text/plain', 'ul. Lipowa\\n5');
         p.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); document.getElementById('m-mieszkanie').value = 'm. 5'; return true; })()`);
-      const ulica = await s.js(`document.getElementById('m-ulica').value`);
+      const ulica = await s.js(`document.getElementById('m-ulica').value + ' | ' + document.getElementById('m-dom').value`);
       await s.klikTekst('Dalej'); await czekaj(150);
       const h = await trasa(s);
       const st = await s.js(`JSON.parse(sessionStorage.getItem('mobywatel-prosto-sesja')).szkice['tomasz:zameldowanie'].adres`);
-      W('Wklejone „ul. Lipowa⏎5” nie skleja słów, a „m. 5” zmienia się w „5”', ulica === 'ul. Lipowa 5' && /krok-2$/.test(h) && st.mieszkanie === '5', 'ulica „' + ulica + '”, mieszkanie „' + st.mieszkanie + '”, ekran ' + h, 'drobny');
+      W('Wklejone „ul. Lipowa⏎5” nie skleja słów, a „m. 5” zmienia się w „5”', ulica === 'ul. Lipowa | 5' && /krok-2$/.test(h) && st.mieszkanie === '5', 'ulica „' + ulica + '”, mieszkanie „' + st.mieszkanie + '”, ekran ' + h, 'drobny');
     } catch (e) { W('Wklejanie adresu', false, e.message, 'drobny'); }
+
+    /* ---------- 9.7b Maski pól: kod pocztowy z myślnikiem, nazwy bez cyfr i znaków (z podpowiedzią przy polu) ---------- */
+    try {
+      await otworz(s, ctx.baza, { osoba: 'tomasz', trasa: '/sprawa/zameldowanie' });
+      await s.klik('#m-kod'); await s.pisz('21100');
+      const kod = await s.js(`document.getElementById('m-kod').value`);
+      await s.js(`(() => { const p = document.getElementById('m-kod'); p.value = ''; p.focus(); const dt = new DataTransfer(); dt.setData('text/plain', '80 180');
+        p.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); return true; })()`);
+      await s.pisz('80 180'); await czekaj(50);
+      const wklejony = await s.js(`document.getElementById('m-kod').value`);
+      await s.klik('#m-miejscowosc'); await s.pisz('Gdańsk 2!');
+      const m = await s.js(`({ v: document.getElementById('m-miejscowosc').value, rada: !document.getElementById('znak-m-miejscowosc').hidden && document.getElementById('znak-m-miejscowosc').textContent.trim() })`);
+      await s.klik('#m-ulica'); await s.pisz('ul. 3 Maja@#');
+      const u = await s.js(`document.getElementById('m-ulica').value`);
+      const ok = kod === '21-100' && wklejony === '80-180' && m.v.trim() === 'Gdańsk' && !!m.rada && u === 'ul. 3 Maja';
+      W('Maski pól: „21100” → „21-100”, wklejony kod poprawiony, w miejscowości nie wejdą cyfry ani znaki (z podpowiedzią)', ok,
+        'kod „' + kod + '”, wklejony „' + wklejony + '”, miejscowość „' + m.v + '” (podpowiedź: ' + (m.rada || 'brak') + '), ulica „' + u + '”', 'poważny');
+    } catch (e) { W('Maski pól', false, e.message, 'poważny'); }
 
     /* ---------- 9.8 Asystent: zdania nowych spraw (min. 15 na sprawę) i sprawdzian ---------- */
     const sb = zaladuj(ctx.katalog);
@@ -317,6 +335,82 @@ module.exports = {
     }
     const mniej = Object.entries(require('../zdania-sprawy.js').reduce((a, z) => { a[z[0]] = (a[z[0]] || 0) + 1; return a; }, {})).filter(([, n]) => n < 15);
     W('Co najmniej 15 sformułowań dla każdej nowej sprawy', !mniej.length, mniej.length ? 'za mało: ' + mniej.map(([g, n]) => g + ' ' + n).join(', ') : 'każda sprawa ma min. 15 zdań', 'poważny');
+
+    /* ---------- 9.10 Portfel: wybrana karta na górze, „Inne dokumenty” jako paski pod nią ---------- */
+    const portfel = [];
+    let sprawdzonych = 0;
+    for (const osoba of ['halina', 'tomasz', 'ola']) for (const tekst of ['standardowy', 'duzy', 'bardzo-duzy']) {
+      try {
+        await otworz(s, ctx.baza, { osoba, tekst, trasa: '/dokumenty' });
+        await czekaj(150);
+        const zmierz = () => s.js(`(() => {
+          const p = document.querySelector('.karta.przod'), b = p.querySelector('.btn-pokaz'), gora = document.querySelector('.naglowek').getBoundingClientRect().bottom;
+          const dol = document.getElementById('asystent-pasek').getBoundingClientRect().top;
+          const pr = p.getBoundingClientRect(), br = b.getBoundingClientRect();
+          return { id: p.getAttribute('data-id'), widac: pr.top >= gora - 1 && br.bottom <= dol + 1, paski: [...document.querySelectorAll('.stos-paskow .karta.tyl')].map((k) => k.getAttribute('data-id')),
+            naglowek: !!document.querySelector('.portfel .inne-dokumenty'), poKarcie: (() => { const st = document.querySelector('.stos-paskow'); return !st || st.getBoundingClientRect().top >= pr.bottom - 1; })() };
+        })()`);
+        const m1 = await zmierz();
+        const kolejnosc = await s.js(`window.DANE.osoby['${osoba}'].dokumenty.map((d) => d.id)`);
+        const bl = [];
+        if (m1.id !== kolejnosc[0]) bl.push('na górze ' + m1.id + ' zamiast ' + kolejnosc[0]);
+        if (!m1.widac) bl.push('wybrana karta z „Pokaż szczegóły” nie mieści się bez przewijania');
+        if (!m1.naglowek || !m1.poKarcie) bl.push('brak „Inne dokumenty” pod kartą');
+        if (m1.paski.join() !== kolejnosc.slice(1).join()) bl.push('paski w kolejności ' + m1.paski.join() + ' zamiast ' + kolejnosc.slice(1).join());
+        /* Dotknięcie ostatniego paska: karta przechodzi na górę, ekran wraca do góry, karta cała widoczna */
+        const cel = m1.paski[m1.paski.length - 1];
+        await s.js(`(() => { const t = document.getElementById('tresc'); t.scrollTop = t.scrollHeight; return true; })()`); await czekaj(150);
+        await s.klik('.karta.tyl button[data-id="' + cel + '"]'); await czekaj(900);
+        await s.js(`document.getAnimations().forEach((a) => { try { if (a.effect && a.effect.getTiming().iterations !== Infinity) a.finish(); } catch (e) {} })`); await czekaj(100);
+        const m2 = await zmierz();
+        if (m2.id !== cel) bl.push('po dotknięciu paska ' + cel + ' na górze jest ' + m2.id);
+        if (!m2.widac) bl.push('po dotknięciu paska karta z „Pokaż szczegóły” nie jest cała widoczna');
+        if (m2.paski.join() !== kolejnosc.filter((x) => x !== cel).join()) bl.push('po zmianie paski ' + m2.paski.join());
+        sprawdzonych++;
+        if (bl.length) portfel.push(osoba + ' (' + tekst + '): ' + bl.join('; '));
+      } catch (e) { portfel.push(osoba + ' (' + tekst + '): ' + e.message); }
+    }
+    W('Portfel: wybrana karta na górze z „Pokaż szczegóły” bez przewijania, pod nią „Inne dokumenty”; dotknięcie paska przenosi kartę na górę (3 osoby × 3 rozmiary tekstu)', !portfel.length,
+      portfel.length ? portfel.join(' · ') : sprawdzonych + ' zestawów bez błędu', 'poważny');
+
+    /* ---------- 9.9 Pętle i uczciwe plakietki: każda usługa i każda karta „Wymaga Twojej uwagi” u każdej osoby ----------
+       Pętla = jedyna droga dalej (poza „Wróć do Dokumentów”) prowadzi z powrotem na ekran, z którego się przyszło.
+       Plakietka „Działa w prototypie” (bez „u …”) tylko tam, gdzie ta osoba rzeczywiście może coś zrobić. */
+    const petle = [];
+    for (const osoba of ['halina', 'tomasz', 'ola']) {
+      await otworz(s, ctx.baza, { osoba, trasa: '/uslugi' });
+      const kategorie = await s.js(`window.DANE.kategorie.map((k) => k.id)`);
+      const wejscia = [];
+      for (const kat of kategorie) {
+        await s.js((h) => { location.hash = h; return true; }, '#/uslugi/' + kat); await czekaj(120);
+        const wiersze = await s.js(`[...document.querySelectorAll('#glowna a.wiersz-listy[href^="#/sprawa"]')].map((a) => [a.querySelector('.tytul-wiersza').textContent, a.getAttribute('href'), (a.querySelector('.etykieta-dziala') || {}).textContent || ''])`);
+        for (const [nazwa, href, plakietka] of wiersze) wejscia.push({ skad: '#/uslugi/' + kat, nazwa: 'Usługi → ' + nazwa, href, plakietka });
+      }
+      await s.js(`location.hash = '#/dokumenty'`); await czekaj(150);
+      const karty = await s.js(`[...document.querySelectorAll('#glowna a.uwaga')].map((a) => [a.textContent.replace(/\s+/g, ' ').trim(), a.getAttribute('href')])`);
+      for (const [nazwa, href] of karty) wejscia.push({ skad: '#/dokumenty', nazwa: 'Karta „' + nazwa.slice(0, 40) + '”', href, plakietka: null });
+      /* Drugi ekran stłuczki (po „Nikt nie jest ranny”) — tam osoba bez auta dowiaduje się, że nie może */
+      wejscia.push({ skad: '#/sprawa/stluczka', nazwa: 'Stłuczka → Nie, nikt nie jest ranny', href: '#/sprawa/stluczka/krok-2?ranny=nie', plakietka: null });
+      for (const w of wejscia) {
+        await s.js((h) => { location.hash = h; return true; }, w.skad); await czekaj(80);
+        await s.js((h) => { location.hash = h; return true; }, w.href); await czekaj(150);
+        const e = await s.js(`(() => {
+          const g = document.getElementById('glowna');
+          const btn = [...g.querySelectorAll('a.btn, button.btn, a.wiersz-listy, button.wiersz-listy, form button[type="submit"]')].filter((b) => b.offsetParent !== null);
+          return { brak: !!g.querySelector('.pusty-stan'), h1: (document.querySelector('#tresc h1') || {}).textContent || '',
+            wyjscia: btn.map((b) => b.getAttribute('href') || (b.type === 'submit' ? 'formularz' : b.getAttribute('data-akcja') || '?')) };
+        })()`);
+        const doDomu = (h) => h === '#/dokumenty';
+        const zPowrotem = e.wyjscia.filter((h) => h && (h === w.skad || h === '#/uslugi' || (w.skad.indexOf('#/uslugi/') === 0 && h === w.skad)));
+        const dalej = e.wyjscia.filter((h) => h && !doDomu(h) && zPowrotem.indexOf(h) < 0 && !/^(tel|sms):/.test(h));
+        if (zPowrotem.length && !dalej.length) petle.push(osoba + ': ' + w.nazwa + ' (ekran „' + e.h1 + '”) → jedyna droga dalej wraca na ' + zPowrotem[0]);
+        else if (!dalej.length) petle.push(osoba + ': ' + w.nazwa + ' (ekran „' + e.h1 + '”) → poza „Wróć do Dokumentów” brak drogi dalej');
+        if (w.plakietka && /^Działa w prototypie$/.test(w.plakietka.trim()) && e.brak) petle.push(osoba + ': ' + w.nazwa + ' — plakietka „Działa w prototypie”, a ekran mówi, że sprawa tej osoby nie dotyczy');
+      }
+    }
+    ctx.stat.inne['Część 9: pętle i plakietki'] = petle.length ? '\n\n' + petle.map((p) => '- ' + p).join('\n') + '\n' : 'brak';
+    W('Usługi i karty „Wymaga Twojej uwagi” u każdej osoby: bez pętli, uczciwe plakietki „Działa w prototypie”', !petle.length,
+      petle.length ? petle.length + ': ' + petle.join(' · ') : 'każda usługa i karta prowadzi dalej, plakietki zgodne z tym, co osoba może zrobić', 'poważny');
 
     ctx.konsola(s, NAZWA);
     await s.zamknij();

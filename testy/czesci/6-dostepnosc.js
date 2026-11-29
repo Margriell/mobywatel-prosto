@@ -67,7 +67,7 @@ module.exports = {
       }],
       ['Sprawa B klawiaturą (Tomasz): karta „Kończy się OC” → Przypomnij → Ustaw', 'tomasz', async () => {
         await tabDo(/Kończy się OC/); await s.klawisz('Enter'); await naEkranie(/samochod$/);
-        await tabDo(/Przypomnij mi 7 dni/); await s.klawisz('Enter'); await naEkranie(/krok-2$/);
+        await tabDo(/Przypomnij mi przed terminem/); await s.klawisz('Enter'); await naEkranie(/krok-2$/);
         await tabDo(/^Powiadomienie w aplikacji/); await s.klawisz('ArrowDown'); /* w grupie opcji chodzi się strzałkami */
         if (await s.js(`document.querySelector('input[name="sposob"]:checked').value`) !== 'sms') throw new Error('strzałka nie wybrała SMS');
         await tabDo(/Ustaw przypomnienie/); await s.klawisz('Enter'); await naEkranie(/krok-3$/);
@@ -86,7 +86,7 @@ module.exports = {
       ['Sprawa C klawiaturą z nowym adresem i błędem (Tomasz): wpisanie złego kodu, poprawka, dalej', 'tomasz', async () => {
         await tabDo(/^Usługi$/); await s.klawisz('Enter'); await naEkranie(/uslugi$/);
         await tabDo(/^Zameldowanie na pobyt stały/); await s.klawisz('Enter'); await naEkranie(/zameldowanie$/);
-        await tabDo(/Ulica i numer domu/); await s.pisz('ul. Polna 12');
+        await tabDo(/^Ulica/); await s.pisz('ul. Polna'); await tabDo(/Numer domu/); await s.pisz('12');
         await tabDo(/Kod pocztowy/); await s.pisz('211');
         await tabDo(/Miejscowość/); await s.pisz('Lublin');
         await tabDo(/^Dalej/); await s.klawisz('Enter'); await czekaj(150);
@@ -101,10 +101,10 @@ module.exports = {
         const f = await fokus(s); if (f.tag !== 'li') throw new Error('po odpowiedzi fokus nie jest na odpowiedzi asystenta (jest: ' + f.tag + ' „' + f.nazwa + '”)');
         await tabDo(/^Dowód osobisty$/); await s.klawisz('Spacja');
         await tabDo(/^Dalej/); await s.klawisz('Enter'); await czekaj(200);
-        await tabDo(/^Zacznij/); await s.klawisz('Enter'); await naEkranie(/zgubione\?/);
+        await tabDo(/^Zacznij/); await s.klawisz('Enter'); await naEkranie(/zgubione(\/krok-2)?\?/);
       }],
       ['Portfel klawiaturą (Tomasz): karta z tyłu na przód, fokus na „Pokaż szczegóły”', 'tomasz', async () => {
-        await tabDo(/Pokaż Moje pojazdy na przodzie/); await s.klawisz('Enter'); await czekaj(300);
+        await tabDo(/Pokaż Moje pojazdy na górze/); await s.klawisz('Enter'); await czekaj(300);
         const f = await fokus(s); if (!/Pokaż szczegóły: Moje pojazdy/.test(f.nazwa)) throw new Error('fokus po przełożeniu karty: „' + f.nazwa + '”');
         await s.klawisz('Enter'); await naEkranie(/dokument\/pojazdy$/);
       }],
@@ -140,7 +140,7 @@ module.exports = {
 
     /* ---------- 2. Okna: fokus w oknie, uwięziony, Esc zamyka, fokus wraca ---------- */
     const okna = [
-      ['Okno „Niedostępne w prototypie” (Usługi)', 'tomasz', '/uslugi', /Wniosek o dowód osobisty/],
+      ['Okno „Niedostępne w prototypie” (Usługi)', 'tomasz', '/uslugi', /^Paszport/],
       ['Okno „Potwierdź odciskiem palca” (sprawa A, krok 3)', 'tomasz', '/sprawa/zgubione', /Potwierdzam i wysyłam/],
       ['Okno „Usunąć dokument?” (Zarządzaj → Usuń)', 'halina', '/zarzadzaj/usun', /Karta Dużej Rodziny/],
       ['Okno informacji „Mówienie” (przycisk Powiedz)', 'ola', '/asystent', /Powiedz, co chcesz załatwić/]

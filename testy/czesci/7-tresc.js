@@ -15,12 +15,12 @@ const NAZWA = 'Część 7 — treść i jakość';
 /* Typografia i typowe błędy (polskie zasady) */
 const REGULY = [
   [/ {2,}/, 'podwójna spacja'], [/ [,.:;!?…](?!\d)/, 'spacja przed znakiem interpunkcyjnym'], [/[a-ząćęłńóśźż][,;](?=[A-Za-ząćęłńóśźżĄĆĘŁŃÓŚŹŻ])/, 'brak spacji po przecinku'],
-  [/(^|[^\d])\.\.\.($|[^.])/, 'trzy kropki zamiast wielokropka „…”'], [/"/, 'prosty cudzysłów zamiast „…”'], [/ - /, 'łącznik zamiast półpauzy lub myślnika „—”'],
+  [/(^|[^\d])\.\.\.($|[^.])/, 'trzy kropki zamiast wielokropka „…”'], [/"/, 'prosty cudzysłów zamiast „…”'], [/ - /, 'łącznik zamiast półpauzy „ – ”'], [/—/, 'pauza „—” zamiast półpauzy „ – ”'],
   [/(^|[^a-ząćęłńóśźż])([a-ząćęłńóśźż]{2,}) \2(?![a-ząćęłńóśźż])/i, 'powtórzone słowo'], [/\bz pośród\b|\bnaprzeciwko\b|\bwogóle\b|\bnarazie\b|\bnapewno\b|\bconajmniej\b|\bpoprostu\b|\bwłaściwie\b/i, 'częsty błąd pisowni'],
   [/\bprosze\b|\bdziekuje\b|\bwiecej\b|\bnalezy\b|\bmozesz\b|\bzeby\b/i, 'brak polskich znaków']
 ];
 /* Formy zależne od płci, gdy aplikacja mówi do osoby (specyfikacja: formy neutralne) */
-const PLEC = [/\b\w+(łeś|łaś)\b/i, /\bJesteś (pewien|pewna|gotowy|gotowa|zalogowany|zalogowana|zadowolony|zadowolona|właścicielem|właścicielką|studentem|studentką)\b/i,
+const PLEC = [/[a-ząćęłńóśźż]+(łeś|łaś)(?![a-ząćęłńóśźż])/i, /\bJesteś (pewien|pewna|gotowy|gotowa|zalogowany|zalogowana|zadowolony|zadowolona|właścicielem|właścicielką|studentem|studentką)\b/i,
   /\bzostałeś\b|\bzostałaś\b|\bzrobiłeś\b|\bzrobiłaś\b|\bzgubiłeś\b|\bzgubiłaś\b|\bwybrałeś\b|\bwybrałaś\b/i, /\bJestem właścicielem\b|\bJestem właścicielką\b/i, /\b(sam|sama)\b(?!\(a\))(?! (numer|kod|adres|nazw))/];
 
 module.exports = {

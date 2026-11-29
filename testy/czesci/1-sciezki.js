@@ -70,19 +70,19 @@ function scenariusze() {
       A_GOTOWE, 'Twój PESEL jest zastrzeżony.', { pesel: true }]);
     /* ---------- Sprawa B ---------- */
     if (o === 'tomasz') {
-      L.push([o, 'B', 'Karta „Kończy się OC” (Wymaga Twojej uwagi)', ['s:a.uwaga', 't:Przypomnij mi 7 dni przed terminem', 't:Ustaw przypomnienie'], B_GOTOWE, 'Przypomnienie ustawione.', { przypomnienie: true }]);
-      L.push([o, 'B', 'Moje pojazdy → Pokaż szczegóły → OC i badanie techniczne', ['s:.karta.tyl button[data-id="pojazdy"]', 's:.karta.przod .btn-pokaz', 't:OC i badanie techniczne', 't:Przypomnij mi 7 dni przed terminem', 't:Ustaw przypomnienie'], B_GOTOWE, 'Przypomnienie ustawione.', { przypomnienie: true }]);
-      L.push([o, 'B', 'Usługi → OC i badanie techniczne', [...uslSam(o), 't:OC i badanie techniczne', 't:Przypomnij mi 7 dni przed terminem', 't:SMS', 't:Ustaw przypomnienie'], B_GOTOWE, 'Przypomnienie ustawione.', { przypomnienie: true, sms: true }]);
+      L.push([o, 'B', 'Karta „Kończy się OC” (Wymaga Twojej uwagi)', ['s:a.uwaga', 't:Przypomnij mi przed terminem', 't:Ustaw przypomnienie'], B_GOTOWE, 'Przypomnienie ustawione.', { przypomnienie: true }]);
+      L.push([o, 'B', 'Moje pojazdy → Pokaż szczegóły → OC i badanie techniczne', ['s:.karta.tyl button[data-id="pojazdy"]', 's:.karta.przod .btn-pokaz', 't:OC i badanie techniczne', 't:Przypomnij mi przed terminem', 't:Ustaw przypomnienie'], B_GOTOWE, 'Przypomnienie ustawione.', { przypomnienie: true }]);
+      L.push([o, 'B', 'Usługi → OC i badanie techniczne', [...uslSam(o), 't:OC i badanie techniczne', 't:Przypomnij mi przed terminem', 't:SMS', 't:Ustaw przypomnienie'], B_GOTOWE, 'Przypomnienie ustawione.', { przypomnienie: true, sms: true }]);
       L.push([o, 'B', 'Asystent (podpowiedź): „Do kiedy mam OC?” → Zacznij', ['pole:', 't:Do kiedy mam OC?', 't:Zacznij', 't:Ustaw przypomnienie'], B_GOTOWE, 'Przypomnienie ustawione.', { przypomnienie: true }]);
       L.push([o, 'B', 'Asystent (pisanie): „kiedy mam przegląd auta” → Zacznij', ['pisz:kiedy mam przegląd auta', 't:Zacznij', 't:Ustaw przypomnienie'], B_GOTOWE, 'Przypomnienie ustawione.', { przypomnienie: true, badanie: true }]);
-      L.push([o, 'B', 'Skrzynka → „Kończy się OC…” → Sprawdź OC i badanie', ['s:a.ikona-btn[href="#/skrzynka"]', 't:Kończy się OC Twojego samochodu', 't:Sprawdź OC i badanie', 't:Przypomnij mi 7 dni przed terminem', 't:Ustaw przypomnienie'], B_GOTOWE, 'Przypomnienie ustawione.', { przypomnienie: true }]);
-      L.push([o, 'B', 'Asystent: „Co mam do załatwienia?” → Kończy się OC', ['pisz:Co mam do załatwienia?', 't:Kończy się OC', 't:Przypomnij mi 7 dni przed terminem', 't:Ustaw przypomnienie'], B_GOTOWE, 'Przypomnienie ustawione.', { przypomnienie: true }]);
+      L.push([o, 'B', 'Skrzynka → „Kończy się OC…” → Sprawdź OC i badanie', ['s:a.ikona-btn[href="#/skrzynka"]', 't:Kończy się OC Twojego samochodu', 't:Sprawdź OC i badanie', 't:Przypomnij mi przed terminem', 't:Ustaw przypomnienie'], B_GOTOWE, 'Przypomnienie ustawione.', { przypomnienie: true }]);
+      L.push([o, 'B', 'Asystent: „Co mam do załatwienia?” → Kończy się OC', ['pisz:Co mam do załatwienia?', 't:Kończy się OC', 't:Przypomnij mi przed terminem', 't:Ustaw przypomnienie'], B_GOTOWE, 'Przypomnienie ustawione.', { przypomnienie: true }]);
     } else {
-      L.push([o, 'B', 'Usługi → OC i badanie techniczne (osoba bez auta)', [...uslSam(o), 't:OC i badanie techniczne'], /samochod$/, 'Nie masz zarejestrowanego pojazdu w aplikacji.', null]);
+      L.push([o, 'B', 'Usługi → OC i badanie techniczne (osoba bez auta)', [...uslSam(o), 't:OC i badanie techniczne'], /samochod$/, 'Nie masz takiego pojazdu.', null]);
       L.push([o, 'B', 'Asystent: „Do kiedy mam OC?” (osoba bez auta)', ['pisz:Do kiedy mam OC?'], /asystent$/, 'Nie masz zarejestrowanego pojazdu w aplikacji.', null]);
     }
     /* ---------- Sprawa C ---------- */
-    const adres = o === 'ola' ? [] : ['wpisz:m-ulica=ul. Polna 12', 'wpisz:m-kod=21-100', 'wpisz:m-miejscowosc=Lublin'];
+    const adres = o === 'ola' ? [] : ['wpisz:m-ulica=ul. Polna', 'wpisz:m-dom=12', 'wpisz:m-kod=21100', 'wpisz:m-miejscowosc=Lublin'];
     if (o === 'ola') {
       L.push([o, 'C', 'Karta „Dokończ zameldowanie” (Wymaga Twojej uwagi)', ['s:a.uwaga', 't:Dalej', 't:Od dziś', 't:Dalej', 't:Wynajmuję mieszkanie', 't:Dalej', ...POTWIERDZ], C_GOTOWE, 'Wysłaliśmy wniosek o zameldowanie do urzędu gminy.', { zameldowanie: true }]);
       L.push([o, 'C', 'Asystent (podpowiedź): „Dokończ zameldowanie”', ['pole:', 't:Dokończ zameldowanie', 't:Wynajmuję', 't:Dokończ', 't:Dalej', 't:Od dziś', 't:Dalej', 't:Dalej', ...POTWIERDZ], C_GOTOWE, 'Wysłaliśmy wniosek o zameldowanie do urzędu gminy.', { zameldowanie: true }]);

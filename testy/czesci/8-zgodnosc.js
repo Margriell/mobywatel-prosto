@@ -68,7 +68,7 @@ module.exports = {
     W('Informacja „Prototyp konkursowy, dane fikcyjne” na wyborze osoby i w „Więcej”', /Prototyp konkursowy, dane fikcyjne/.test(n1) && /Prototyp konkursowy, dane fikcyjne/.test(n2), 'jest na obu ekranach', 'poważny');
     /* Podgląd linku (Open Graph) i strona */
     const og = ['og:title', 'og:description', 'og:image', 'og:url', 'og:image:alt'].filter((p) => !new RegExp('property="' + p + '"').test(html));
-    W('Podgląd linku: tytuł, opis, obrazek 1200 × 630, adres; tytuł strony i ikona w karcie', !og.length && /<title>mObywatel dla każdego — prototyp konkursowy<\/title>/.test(html) && /rel="icon"/.test(html), og.length ? 'brakuje: ' + og.join(', ') : 'komplet; obrazek: media/podglad.png', 'poważny');
+    W('Podgląd linku: tytuł, opis, obrazek 1200 × 630, adres; tytuł strony i ikona w karcie', !og.length && /<title>mObywatel dla każdego – prototyp konkursowy<\/title>/.test(html) && /rel="icon"/.test(html), og.length ? 'brakuje: ' + og.join(', ') : 'komplet; obrazek: media/podglad.png', 'poważny');
     W('Pusty plik .nojekyll (GitHub Pages) i względne ścieżki', fs.existsSync(path.join(K, '.nojekyll')) && !/(src|href)="\//.test(html), '.nojekyll jest; wszystkie ścieżki względne', 'poważny');
     /* Działa po otwarciu z pliku (dwuklik) */
     const s3 = await ctx.przegladarka.nowaStrona({ szer: 390, wys: 844 });

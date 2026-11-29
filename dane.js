@@ -1,5 +1,5 @@
 /* =====================================================================
-   mObywatel Prosto — dane prototypu. WSZYSTKIE DANE SĄ FIKCYJNE.
+   mObywatel Prosto – dane prototypu. WSZYSTKIE DANE SĄ FIKCYJNE.
    Numery PESEL mają celowo błędną cyfrę kontrolną (nie należą do nikogo).
    Zwykły skrypt (bez modułów i bez fetch): działa po dwukliku i na GitHub Pages.
    ===================================================================== */
@@ -19,10 +19,10 @@
   var DZIS = formatuj(dataZaDni(0));
   var KONIEC_OC_TOMASZA = formatuj(dataZaDni(12));
 
-  /* Przykładowy fałszywy SMS (podpowiedź „Czy ten SMS to oszustwo?”) — adres strony wymyślony */
+  /* Przykładowy fałszywy SMS (podpowiedź „Czy ten SMS to oszustwo?”) – adres strony wymyślony */
   var SMS_OSZUSTWO = 'Twoja paczka jest wstrzymana. Dopłać 1,89 zł w ciągu 24 h: paczka-dostawa24.xyz/oplata';
 
-  /* Wiadomość powitalna — ta sama dla każdej osoby */
+  /* Wiadomość powitalna – ta sama dla każdej osoby */
   function powitanie() {
     return {
       id: 'witamy', nowa: false, nadawca: 'mObywatel', tytul: 'Witamy w aplikacji', data: formatuj(dataZaDni(-14)),
@@ -33,7 +33,7 @@
   /* Ostatnia aktualizacja dokumentu (np. „23.11.2026, 08:12”) */
   function aktualizacja(dni, godzina) { return formatuj(dataZaDni(-dni)) + ', ' + godzina; }
 
-  /* Dokumenty: kolejność jak w Zarządzaj — pierwszy leży z przodu portfela.
+  /* Dokumenty: kolejność jak w Zarządzaj – pierwszy leży z przodu portfela.
      pola = dane na karcie (jak na prawdziwym dokumencie); dane = sekcja „Dane” w szczegółach.
      Trzeci element: 'dlugie' (cała szerokość karty), 'alarm' (ostrzeżenie: ikona + słowa), 'tablica' (tablica rejestracyjna). */
   var OSOBY = {
@@ -71,8 +71,8 @@
       ],
       /* Sprawy na karcie „Wymaga Twojej uwagi” (po kolei; karta znika albo zmienia się po załatwieniu) */
       uwagi: ['podatek'],
-      urzedy: [{ nazwa: 'Urząd Miasta Krakowa — Punkt Obsługi Mieszkańców', adres: 'ul. Kwiatowa 7, Kraków' },
-        { nazwa: 'Urząd Miasta Krakowa — Punkt Obsługi Mieszkańców', adres: 'ul. Ogrodowa 15, Kraków' }],
+      urzedy: [{ nazwa: 'Urząd Miasta Krakowa – Punkt Obsługi Mieszkańców', adres: 'ul. Kwiatowa 7, Kraków' },
+        { nazwa: 'Urząd Miasta Krakowa – Punkt Obsługi Mieszkańców', adres: 'ul. Ogrodowa 15, Kraków' }],
       usc: 'Urząd Stanu Cywilnego w Krakowie',
       /* Akty stanu cywilnego w rejestrze (do odpisu) */
       akty: [
@@ -92,14 +92,14 @@
             'Podatek dotyczy lokalu mieszkalnego przy ul. Lipowej 14 m. 3 w Krakowie.',
             'Podatek można zapłacić jednorazowo albo w czterech ratach, w terminach podanych niżej.'],
           sekcje: [
-            { tytul: 'Raty podatku', tabela: [['I rata — do 15.03.2027', '103 zł'], ['II rata — do 15.05.2027', '103 zł'], ['III rata — do 15.09.2027', '103 zł'], ['IV rata — do 15.11.2027', '103 zł']] },
+            { tytul: 'Raty podatku', tabela: [['I rata – do 15.03.2027', '103 zł'], ['II rata – do 15.05.2027', '103 zł'], ['III rata – do 15.09.2027', '103 zł'], ['IV rata – do 15.11.2027', '103 zł']] },
             { tytul: 'Pouczenie', akapity: ['Od tej decyzji przysługuje odwołanie do Samorządowego Kolegium Odwoławczego w Krakowie, za pośrednictwem Prezydenta Miasta Krakowa, w terminie 14 dni od dnia jej doręczenia.'] }
           ],
           akcja: { tekst: 'Zapłać podatek', ikona: 'portfel', href: '#/sprawa/podatek' },
           slowa: 'podatek nieruchomosci urzad miasta decyzja 412 zl rata raty zaplacic',
           wyjasnienie: {
             wstep: 'To decyzja z urzędu: masz zapłacić podatek od mieszkania na 2027 rok.',
-            fakty: [['Od kogo', 'Urząd Miasta Krakowa'], ['Ile', '412 zł — całość albo 4 raty po 103 zł'],
+            fakty: [['Od kogo', 'Urząd Miasta Krakowa'], ['Ile', '412 zł – całość albo 4 raty po 103 zł'],
               ['Do kiedy', 'Całość albo pierwsza rata do 15 marca 2027'],
               ['Co zrobić', 'Zapłać całość albo pierwszą ratę. Zrobisz to w aplikacji.']],
             platnosc: 'podatek'
@@ -122,7 +122,7 @@
       lokalWyborczy: { nazwa: 'Szkoła Podstawowa nr 7', adres: 'ul. Słoneczna 4, Warszawa', obwod: '54' },
       telefon: '+48 ••• ••• 412',
       punktyKarne: 4,
-      mandaty: [{ kwota: '200 zł', za: 'przekroczenie prędkości', termin: formatuj(dataZaDni(10)), numer: 'MK 4471203', wystawil: 'Policja — Warszawa', data: formatuj(dataZaDni(-4)) }],
+      mandaty: [{ kwota: '200 zł', za: 'przekroczenie prędkości', termin: formatuj(dataZaDni(10)), numer: 'MK 4471203', wystawil: 'Policja – Warszawa', data: formatuj(dataZaDni(-4)) }],
       /* Rodzina: żona i dwoje starszych dzieci; najmłodsze dziecko urodziło się 6 dni temu (karta urodzenia ze szpitala) */
       rodzina: {
         partner: { imie: 'Marta', nazwisko: 'Kowalska', kto: 'żona' },
@@ -148,17 +148,18 @@
           aktualizacja: aktualizacja(4, '18:31') },
         { id: 'pojazdy', rodzaj: 'pojazdy', nazwa: 'Moje pojazdy', kolor: 'pojazdy', status: 'OC: 12 dni', ikonaStatusu: 'uwaga', alarm: true,
           pojazd: { marka: 'Skoda Octavia', numer: 'WX 4821K', kolorAuta: '#2D6CC0', oc: KONIEC_OC_TOMASZA, ocDni: 12, badanie: '14.05.2027',
-            ubezpieczyciel: 'TU Spokojna Droga S.A.', polisa: 'SD/2025/118342',
+            ubezpieczyciel: 'Warta', polisa: 'WA/2025/118342', vin: 'TMBJG7NE5K0123456', pierwszaRejestracja: '15.04.2019',
+            przebiegi: [['Badanie techniczne 2022', '61 200 km'], ['Badanie techniczne 2024', '98 400 km'], ['Badanie techniczne 2026', '131 700 km']],
             przypomnienieOc: formatuj(dataZaDni(5)), przypomnienieBadanie: '07.05.2027' },
           pola: [['Marka i model', 'Skoda Octavia'], ['Numer rejestracyjny', 'WX 4821K', 'tablica'],
-            ['OC ważne do', KONIEC_OC_TOMASZA + ' — zostało 12 dni', 'alarm dlugie'], ['Badanie techniczne do', '14.05.2027', 'dlugie']],
+            ['OC ważne do', KONIEC_OC_TOMASZA + ' – zostało 12 dni', 'alarm dlugie'], ['Badanie techniczne do', '14.05.2027', 'dlugie']],
           dane: [['Marka i model', 'Skoda Octavia'], ['Numer rejestracyjny', 'WX 4821K'],
-            ['OC ważne do', KONIEC_OC_TOMASZA + ' — zostało 12 dni', 'alarm'], ['Badanie techniczne do', '14.05.2027']],
+            ['OC ważne do', KONIEC_OC_TOMASZA + ' – zostało 12 dni', 'alarm'], ['Badanie techniczne do', '14.05.2027']],
           aktualizacja: aktualizacja(1, '07:40') }
       ],
       uwagi: ['oc', 'urodzenie'],
-      urzedy: [{ nazwa: 'Urząd Dzielnicy — Wydział Obsługi Mieszkańców', adres: 'ul. Słoneczna 40, Warszawa' },
-        { nazwa: 'Urząd Dzielnicy — Wydział Obsługi Mieszkańców', adres: 'ul. Brzozowa 3, Warszawa' }],
+      urzedy: [{ nazwa: 'Urząd Dzielnicy – Wydział Obsługi Mieszkańców', adres: 'ul. Słoneczna 40, Warszawa' },
+        { nazwa: 'Urząd Dzielnicy – Wydział Obsługi Mieszkańców', adres: 'ul. Brzozowa 3, Warszawa' }],
       usc: 'Urząd Stanu Cywilnego w Warszawie',
       akty: [
         { id: 'ur-tomasz', rodzaj: 'urodzenia', czyj: 'Twój akt urodzenia', numer: 'A/1988/1543', usc: 'Urząd Stanu Cywilnego w Warszawie',
@@ -185,7 +186,7 @@
         powitanie()
       ],
       platnosci: {
-        mandat: { nazwa: 'Zapłać mandat', odbiorca: 'Policja — Warszawa', tytul: 'Mandat karny MK 4471203 za przekroczenie prędkości', znak: 'MK 4471203', kwota: 200, termin: formatuj(dataZaDni(10)) }
+        mandat: { nazwa: 'Zapłać mandat', odbiorca: 'Policja – Warszawa', tytul: 'Mandat karny MK 4471203 za przekroczenie prędkości', znak: 'MK 4471203', kwota: 200, termin: formatuj(dataZaDni(10)) }
       }
     },
 
@@ -200,7 +201,7 @@
       punktyKarne: null,
       mandaty: [],
       /* Zaczęte zameldowanie: adres nowego mieszkania jest już wpisany */
-      szkicMeldunku: { ulica: 'ul. Klonowa 8', mieszkanie: '5', kod: '80-180', miejscowosc: 'Gdańsk' },
+      szkicMeldunku: { ulica: 'ul. Klonowa', dom: '8', mieszkanie: '5', kod: '80-180', miejscowosc: 'Gdańsk' },
       podpowiedzi: [
         { tekst: 'Dokończ zameldowanie' },
         { tekst: 'Jaką zniżkę daje legitymacja?' },
@@ -223,8 +224,8 @@
           aktualizacja: aktualizacja(3, '12:47') }
       ],
       uwagi: ['zameldowanie'],
-      urzedy: [{ nazwa: 'Urząd Miejski w Gdańsku — Wydział Spraw Obywatelskich', adres: 'ul. Morska 12, Gdańsk' },
-        { nazwa: 'Urząd Miejski w Gdańsku — Wydział Spraw Obywatelskich', adres: 'ul. Polna 30, Gdańsk' }],
+      urzedy: [{ nazwa: 'Urząd Miejski w Gdańsku – Wydział Spraw Obywatelskich', adres: 'ul. Morska 12, Gdańsk' },
+        { nazwa: 'Urząd Miejski w Gdańsku – Wydział Spraw Obywatelskich', adres: 'ul. Polna 30, Gdańsk' }],
       usc: 'Urząd Stanu Cywilnego w Gdańsku',
       akty: [
         { id: 'ur-ola', rodzaj: 'urodzenia', czyj: 'Twój akt urodzenia', numer: 'A/2002/0569', usc: 'Urząd Stanu Cywilnego w Gdańsku',
@@ -255,7 +256,7 @@
       ]
     },
     legitymacja: { akcje: [{ tekst: 'Bezpieczny autobus', ikona: 'autobus', niedostepne: 'Bezpieczny autobus' }] },
-    pojazdy: { akcje: [{ tekst: 'OC i badanie techniczne', ikona: 'auto', href: '#/sprawa/samochod' }, { tekst: 'Zgłoś stłuczkę (mStłuczka)', ikona: 'uwaga', href: '#/sprawa/stluczka' }] }
+    pojazdy: { akcje: [{ tekst: 'OC i badanie techniczne', ikona: 'auto', href: '#/sprawa/samochod' }, { tekst: 'Sprawdź historię pojazdu', ikona: 'lupa', href: '#/sprawa/samochod/historia' }, { tekst: 'Zgłoś stłuczkę (mStłuczka)', ikona: 'uwaga', href: '#/sprawa/stluczka' }] }
   };
 
   /* Zarządzaj → Dodaj dokument: dokumenty dostępne w mObywatelu (rodzaj = osoba może już go mieć) */

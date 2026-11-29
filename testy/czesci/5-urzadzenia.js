@@ -66,7 +66,7 @@ module.exports = {
         await s.ustawRozmiar(szer, wysPelna, { mobile: false });
         await otworz(s, ctx.baza, { osoba: 'tomasz', trasa: '/sprawa/zameldowanie' });
         const zle = [], odstepy = [];
-        for (const id of ['m-ulica', 'm-mieszkanie', 'm-kod', 'm-miejscowosc']) {
+        for (const id of ['m-ulica', 'm-dom', 'm-mieszkanie', 'm-kod', 'm-miejscowosc']) {
           await s.ustawRozmiar(szer, wysPelna, { mobile: false }); await czekaj(80);
           await s.klik('#' + id); await czekaj(80);
           await s.ustawRozmiar(szer, wysKl, { mobile: false }); await czekaj(150);

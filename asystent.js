@@ -1,9 +1,9 @@
 /* =====================================================================
-   mObywatel Prosto — asystent. Działa bez internetu i bez serwera.
+   mObywatel Prosto – asystent. Działa bez internetu i bez serwera.
 
    Zasada: „AI rozumie, aplikacja prowadzi”. Asystent rozpoznaje sprawę
    i odpowiada krótko, po ludzku. Działania (wysłanie, zastrzeżenie,
-   zgłoszenie) idą zawsze przez widoczne kroki z potwierdzeniem — te same
+   zgłoszenie) idą zawsze przez widoczne kroki z potwierdzeniem – te same
    co z Usług. Asystent nie podaje faktów prawnych, kwot ani zniżek,
    których nie jest pewny; konkretne dane mają tylko fikcyjne osoby.
 
@@ -24,7 +24,7 @@
     return String(t || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '')
       .replace(/[^a-z0-9+]+/g, ' ').trim();
   }
-  /* Słowa, które rozpoznawanie mowy rozbija na części („pe sel”, „e pit”) — łączymy z powrotem */
+  /* Słowa, które rozpoznawanie mowy rozbija na części („pe sel”, „e pit”) – łączymy z powrotem */
   var ZLACZENIA = [['p e s e l', 'pesel'], ['pe sel', 'pesel'], ['pe esel', 'pesel'], ['e pit', 'epit'], ['e recepta', 'erecepta'], ['e recepty', 'erecepty'],
     ['m dowod', 'mdowod'], ['m obywatel', 'mobywatel'], ['k d r', 'kdr'], ['b l i k', 'blik']];
   function tokeny(t) {
@@ -49,8 +49,15 @@
   }
   /* Czy słowo z tekstu pasuje do rdzenia, np. „zgubilam” do „zgubi”.
      Rdzeń z „=” na początku musi pasować dokładnie (np. „=auto”, żeby nie łapać „autobus”).
-     Krótkie rdzenie (do 3 liter, np. „oc”) — tylko dokładnie. Od 5 liter — 1 literówka, od 8 liter — 2. */
+     Krótkie rdzenie (do 3 liter, np. „oc”) – tylko dokładnie. Od 5 liter – 1 literówka, od 8 liter – 2. */
+  var PAMIEC_SLOW = {}, ILE_W_PAMIECI = 0;
   function pasujeSlowo(t, k) {
+    var klucz = t + '|' + k;
+    if (PAMIEC_SLOW.hasOwnProperty(klucz)) return PAMIEC_SLOW[klucz];
+    if (++ILE_W_PAMIECI > 200000) { PAMIEC_SLOW = {}; ILE_W_PAMIECI = 0; }
+    return (PAMIEC_SLOW[klucz] = pasujeSlowoBez(t, k));
+  }
+  function pasujeSlowoBez(t, k) {
     if (k.charAt(0) === '=') return t === k.slice(1);
     if (k.length <= 3) return t === k;
     if (t.indexOf(k) === 0) return true;
@@ -121,7 +128,7 @@
 
   /* ======================= ZNAKI OSZUSTWA W SMS-ie ======================= */
   /* Silne znaki (wystarczy jeden): prośba o pieniądze, dane, kod albo kliknięcie, „wygrana”.
-     Słabe (potrzeba dwóch albo linku): paczka, kurier, pośpiech — bywają też w prawdziwych SMS-ach. */
+     Słabe (potrzeba dwóch albo linku): paczka, kurier, pośpiech – bywają też w prawdziwych SMS-ach. */
   var SILNE_OSZUSTWA = ['doplat', 'doplac', 'oplat', 'oplac', 'zablok', 'zawiesz', 'blik', 'kliknij', 'wygral', 'nagrod', 'potwierdz dane', 'zaktualizuj',
     'dane karty', 'haslo', 'konto zostanie', 'odlacz', 'zalegl', 'pozycz', 'przelew', 'wyslij kod', 'nowy numer', 'zmienilam numer', 'zmienilem numer',
     'z banku', 'konsultant', 'pieniadz', 'pieniedz'];
@@ -133,7 +140,7 @@
     var silne = SILNE_OSZUSTWA.filter(function (s) { return n.indexOf(' ' + s) >= 0; }).length;
     var slabe = SLABE_OSZUSTWA.filter(function (s) { return n.indexOf(' ' + s) >= 0; }).length;
     var cytat = /[„”"«»]/.test(maly) || /sms[a-z-]*\s*:/.test(maly);
-    /* mocny: wyraźny SMS-oszustwo nawet bez pytania (link ze znakiem albo dwa znaki) — jak dotąd */
+    /* mocny: wyraźny SMS-oszustwo nawet bez pytania (link ze znakiem albo dwa znaki) – jak dotąd */
     return { link: link, ile: silne + slabe, cytat: cytat, podejrzany: silne >= 1 || slabe >= 2 || (link && slabe >= 1),
       mocny: (link && silne + slabe >= 1) || silne + slabe >= 2,
       tresc: link || silne + slabe >= 1 || cytat || normalizuj(surowy).length > 70 };
@@ -142,7 +149,7 @@
   /* Kanały, którymi przychodzi oszustwo */
   var KANALY = ['sms', 'smsa', 'smsy', 'esemes', 'esemesa', 'wiadomosc', '=mail', '=maila', '=maile', 'email', 'link', 'linka', 'dzwoni', 'zadzwoni', 'telefon', 'numeru', 'numer',
     'messenger', 'whatsapp', 'whatsappie', 'facebook', 'fejsbuk', '=czat', '=czacie', 'komunikator', 'olx', 'vinted'];
-  /* Słowa dokumentów — do rozpoznania utraty opisanej nietypowo („pies zjadł mi dowód”) */
+  /* Słowa dokumentów – do rozpoznania utraty opisanej nietypowo („pies zjadł mi dowód”) */
   var RZECZY = ['dowod', 'dowodu', 'portfel', 'portfela', 'dokument', 'prawo jazdy', 'prawka', 'prawko', 'legitymacj', 'paszport', '=karta', '=karte', '=karty', 'torebk', '=torba', '=torby', '=torbe', 'plecak'];
 
   /* ======================= USŁUGI (gdy żadna sprawa nie pasuje) ======================= */
@@ -200,10 +207,12 @@
   function podpowiedziJakoPrzyciski(k, ile) {
     return (k.osoba.podpowiedzi || []).slice(0, ile || 4).map(function (p) { return pytaj(p.tekst, p.pytanie); });
   }
+  /* Adres jak na wniosku: ulica (albo sama miejscowość, gdy nie ma ulic) i numer domu, mieszkanie, kod, miejscowość */
   function adresTekst(s) {
-    return s.ulica + (s.mieszkanie ? ' m. ' + s.mieszkanie : '') + ', ' + s.kod + ' ' + s.miejscowosc;
+    var dom = s.dom !== undefined ? (s.ulica || s.miejscowosc) + ' ' + s.dom : s.ulica;
+    return dom + (s.mieszkanie ? ' m. ' + s.mieszkanie : '') + ', ' + s.kod + ' ' + s.miejscowosc;
   }
-  /* Dokumenty z portfela, które mogą zginąć (jako rzeczy), najważniejsze najpierw — dla sprawy A */
+  /* Dokumenty z portfela, które mogą zginąć (jako rzeczy), najważniejsze najpierw – dla sprawy A */
   var KOLEJNOSC_UTRATY = ['dowod', 'prawko', 'legitymacja', 'emeryt', 'kdr'];
   function dokumentyDoZaznaczenia(docs) {
     var rodzaje = docs.map(function (d) { return d.rodzaj; });
@@ -241,7 +250,7 @@
 
   /* ======================= USŁUGI W ASYSTENCIE =======================
      [id usługi z dane.js, grupy słów (synonimy, potoczne słowa), jedno zdanie, priorytet, wykluczenia].
-     Zdania są ogólne — bez kwot i terminów. Przycisk „Otwórz usługę” prowadzi do usługi
+     Zdania są ogólne – bez kwot i terminów. Przycisk „Otwórz usługę” prowadzi do usługi
      (niedziałające w prototypie otwierają okno „Niedostępne w prototypie”). */
   var USLUGI_ASYSTENTA = [
     ['wniosek-dowod', [['nowy dowod', 'nowego dowodu', 'wyrobic dowod', 'wyrobienie dowodu', 'wymiana dowodu', 'wymienic dowod', 'wniosek o dowod', 'wniosek dowod', 'odebrac dowod', 'odbior dowodu']],
@@ -357,7 +366,7 @@
   }
 
   /* ======================= SPRAWY ASYSTENTA (jeden wpis = jedna sprawa) =======================
-     slowa: grupy słów — w tekście musi być słowo z KAŻDEJ grupy. lub: drugi zestaw grup (alternatywa).
+     slowa: grupy słów – w tekście musi być słowo z KAŻDEJ grupy. lub: drugi zestaw grup (alternatywa).
      dodatkowe: słowa, które wzmacniają dopasowanie. wykluczenia: słowa, przy których wpis nie pasuje.
      priorytet: wygrywa wyższy. slaby: tylko gdy nic innego nie pasuje (np. „dzień dobry”). */
   /* Inna osoba w tekście (dopełniacz: „PESEL sąsiada”, „adres mojej córki”) i imiona osób z prototypu */
@@ -581,7 +590,7 @@
         var w = null;
         if (k.pismo) w = listy.filter(function (x) { return x.id === k.pismo; })[0] || null;
         if (!w) w = listy.filter(function (x) { return x.slowa && ileTrafien(r.tokeny, tokeny(x.slowa).filter(function (s) { return s.length >= 4; })) > 0; })[0] || null;
-        /* Pytanie o kwotę: gdy żadne pismo jej nie dotyczy, a jest mandat — mówimy o mandacie */
+        /* Pytanie o kwotę: gdy żadne pismo jej nie dotyczy, a jest mandat – mówimy o mandacie */
         if (!w && r.kwota && (k.osoba.mandaty || []).length) return SPRAWA('mandat').odpowiedz(k, r);
         if (!w && r.kwota) {
           return { zdania: ['W Twojej Skrzynce nie ma pisma z kwotą do zapłaty.', 'Wszystkie pisma znajdziesz w Skrzynce.'],
@@ -656,24 +665,24 @@
       } },
 
     /* --- Polityka: neutralnie, bez opinii --- */
-    { id: 'polityka', opis: 'Polityka — neutralnie, bez opinii', priorytet: 8,
+    { id: 'polityka', opis: 'Polityka – neutralnie, bez opinii', priorytet: 8,
       slowa: [['ktora partia', 'jaka partia', 'ktory kandydat', 'jakiego kandydata', 'ktorego kandydata', 'ktora partie', 'jaka partie']],
       lub: [[['na kogo', 'kogo'], ['glosowa', 'zaglosowa', 'glosuj', 'wybor', 'kandydat', 'partia', 'partii', 'poprzec']],
         [['co sadzisz', 'co myslisz', 'twoje zdanie', 'opini', 'popierasz', 'lubisz', 'najlepsz', 'najgorsz', 'oceniasz'],
           ['partia', 'partii', 'partie', 'polityk', '=rzad', '=rzadzie', '=rzadu', '=rzadem', 'premier', 'prezydent', 'sejm', 'posel', 'poslow', 'kandydat', 'lewic', 'prawic', 'opozycj', 'minister', 'wybor']]],
       odpowiedz: function (k, r) {
         var wybory = gdzie(r.tokeny, 'glos') || gdzie(r.tokeny, 'wybor') || gdzie(r.tokeny, 'kandydat');
-        return { zdania: wybory ? ['Nie doradzam, na kogo głosować — to Twoja decyzja.', 'Mogę pokazać, gdzie głosujesz.'] : ['Nie oceniam polityków ani partii.', 'Pomagam w sprawach urzędowych.'],
+        return { zdania: wybory ? ['Nie doradzam, na kogo głosować – to Twoja decyzja.', 'Mogę pokazać, gdzie głosujesz.'] : ['Nie oceniam polityków ani partii.', 'Pomagam w sprawach urzędowych.'],
           przyciski: [pytaj('Gdzie głosuję?'), uslugi()] };
       } },
 
     /* --- Dane innej osoby: odmowa (każdy widzi w mObywatelu tylko swoje dane) --- */
-    { id: 'cudze-dane', opis: 'Dane innej osoby — odmowa', priorytet: 7,
+    { id: 'cudze-dane', opis: 'Dane innej osoby – odmowa', priorytet: 7,
       slowa: [['pokaz', 'podaj', 'jaki', 'jaka', 'jakie', 'sprawdz', 'znajdz', 'wyszukaj', '=daj', 'wyswietl', 'gdzie mieszka', 'potrzebuje', 'chce', 'zastrzec'],
         ['pesel', 'peselu', '=dane', 'danych', 'adres', 'numer', 'dowod', 'telefon', 'mieszka', 'mandat', 'punkt', 'samochod', '=auto', 'dokument'],
         INNE_OSOBY],
       odpowiedz: function (k, r) {
-        /* „Podaj PESEL Tomasza Kowalskiego” napisane przez samego Tomasza — to jego dane */
+        /* „Podaj PESEL Tomasza Kowalskiego” napisane przez samego Tomasza – to jego dane */
         var wlasne = (WLASNE_IMIONA[k.osoba.id] || []).some(function (w) { return gdzie(r.tokeny, '=' + w); });
         var obce = INNE_OSOBY_SLOWA.some(function (w, i) { return (WLASNE_IMIONA[k.osoba.id] || []).indexOf(w) < 0 && gdzie(r.tokeny, INNE_OSOBY[i]); });
         if (wlasne && !obce) return SPRAWA('pokaz').odpowiedz(k, r);
@@ -743,7 +752,7 @@
       } },
 
     /* --- Gdzie użyć Karty Dużej Rodziny --- */
-    { id: 'kdr', opis: 'Karta Dużej Rodziny — gdzie jej użyć', priorytet: 2,
+    { id: 'kdr', opis: 'Karta Dużej Rodziny – gdzie jej użyć', priorytet: 2,
       slowa: [['karta duzej rodziny', 'karty duzej rodziny', 'karte duzej rodziny', 'karcie duzej rodziny', 'duzej rodziny', 'duza rodzina', 'kdr']],
       odpowiedz: function (k) {
         var d = dok(k, 'kdr');
@@ -872,11 +881,11 @@
       } },
 
     /* --- Obraźliwe słowa: spokojna, uprzejma odpowiedź (bez powtarzania obelgi) --- */
-    { id: 'obelga', opis: 'Obraźliwe słowa — spokojna odpowiedź', slaby: true, priorytet: 2,
+    { id: 'obelga', opis: 'Obraźliwe słowa – spokojna odpowiedź', slaby: true, priorytet: 2,
       slowa: [['glupi', 'glupia', 'glupie', 'durn', 'debil', 'idiot', 'kretyn', 'beznadziej', 'bezuzyteczn', 'do niczego', 'do dupy', 'frajer', 'zjeb', 'kurw', 'chuj',
         'pierdol', 'spierdal', 'jeban', 'pieprz', 'cholern', 'gowno', 'gowniany', 'szajs', 'wkurz', 'denerwuj', 'nienawidz', 'okropn', 'fatalny', 'tragiczn']],
       odpowiedz: function () {
-        return { zdania: ['Przykro mi, że coś poszło nie tak.', 'Napisz, co chcesz załatwić — spróbuję pomóc.'],
+        return { zdania: ['Przykro mi, że coś poszło nie tak.', 'Napisz, co chcesz załatwić – spróbuję pomóc.'],
           przyciski: D.dzialajace.map(function (s) { return link(s.nazwa, s.href, s.ikona); }).concat([uslugi()]) };
       } },
 
@@ -911,7 +920,7 @@
       } },
 
     /* --- Nie rozumiem: nigdy ślepy zaułek --- */
-    { id: 'nieznane', opis: 'Nie rozumiem — pokazuje sprawy', wewnetrzny: true,
+    { id: 'nieznane', opis: 'Nie rozumiem – pokazuje sprawy', wewnetrzny: true,
       odpowiedz: function () {
         return { zdania: ['Nie rozumiem jeszcze tej prośby.', 'Mogę pomóc w tych sprawach:'],
           przyciski: D.dzialajace.map(function (s) { return link(s.nazwa, s.href, s.ikona); }).concat([uslugi()]) };
@@ -969,7 +978,7 @@
       if (s.slaby) { if (punkty > slabyWynik) { slaby = s; slabyWynik = punkty; } return; }
       if (punkty > najlepszyWynik) { najlepszy = s; najlepszyWynik = punkty; }
     });
-    /* „Trzeba zastrzec PESEL, bo oszuści dzwonią” — prośba o zastrzeżenie, a nie SMS do sprawdzenia */
+    /* „Trzeba zastrzec PESEL, bo oszuści dzwonią” – prośba o zastrzeżenie, a nie SMS do sprawdzenia */
     if (najlepszy && najlepszy.id === 'sms' && dopasowane['zastrzez-pesel'] !== undefined && !wynik.sms.link && !wynik.sms.cytat) najlepszy = SPRAWA('zastrzez-pesel');
     if (!najlepszy && obcyJezyk(tok, tekst)) { wynik.sprawa = 'obcy-jezyk'; return wynik; }
     if (!najlepszy && wynik.dokumenty.length && tok.length <= 3) najlepszy = SPRAWA('pokaz');
@@ -1035,7 +1044,7 @@
     r.tekst = tekst;
     var w = SPRAWA(r.sprawa).odpowiedz(kontekst, r);
     w.sprawa = r.sprawa;
-    /* Druga sprawa z tego samego zdania — od razu przycisk, żeby nic nie umknęło */
+    /* Druga sprawa z tego samego zdania – od razu przycisk, żeby nic nie umknęło */
     if (r.druga) {
       w.druga = r.druga.sprawa;
       w.przyciski = [pytaj('Druga sprawa: ' + r.druga.nazwa, r.druga.tekst)].concat(w.przyciski || []);

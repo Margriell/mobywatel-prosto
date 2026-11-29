@@ -103,7 +103,7 @@ module.exports = {
     });
     await sprobuj('Odświeżenie na kroku 2 sprawy C (wpisany nowy adres) — adres zostaje', async () => {
       await otworz(s, ctx.baza, { osoba: 'tomasz', trasa: '/sprawa/zameldowanie' });
-      await ustawPole(s, 'm-ulica', 'ul. Polna 12'); await ustawPole(s, 'm-kod', '21-100'); await ustawPole(s, 'm-miejscowosc', 'Lublin');
+      await ustawPole(s, 'm-ulica', 'ul. Polna'); await ustawPole(s, 'm-dom', '12'); await ustawPole(s, 'm-kod', '21-100'); await ustawPole(s, 'm-miejscowosc', 'Lublin');
       await wyslijFormularz(s); await czekajNaTrase(s, /krok-2$/);
       await s.przeladuj(); await s.js(wstrzyknij);
       await zaznacz(s, 'od', 'dzis'); await wyslijFormularz(s);
@@ -227,7 +227,7 @@ module.exports = {
       await czekaj(300);
       await idzDo(s2, '#/asystent'); await zapytaj(s2, 'czy mój PESEL jest zastrzeżony');
       const odp = await s2.js(`[...document.querySelectorAll('.wiad.asystent')].pop().textContent`);
-      await s2.przeladuj();
+      await idzDo(s2, '#/dokumenty'); await s2.przeladuj();
       const os2 = await s2.js(`document.querySelector('#tresc h1') ? document.querySelector('#tresc h1').textContent : ''`);
       const bl = s2.bledyKonsoli.splice(0);
       await s2.zamknij();

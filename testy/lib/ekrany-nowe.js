@@ -7,7 +7,7 @@
 function dodajNowe(dodaj, osoba, h) {
   const { idzDo, klikJs, zamknijOkno, ustawPole, zaznacz, wyslijFormularz } = h;
   const potwierdz = (nazwa) => {
-    dodaj(nazwa + ': okno potwierdzenia', (s) => klikJs(s, '[data-akcja="potwierdz"]'));
+    dodaj('Okno: potwierdzenie — ' + nazwa, (s) => klikJs(s, '[data-akcja="potwierdz"]'));
     dodaj(nazwa + ': Gotowe', async (s) => { await klikJs(s, '[data-akcja="potwierdz-wyslij"]'); });
   };
   const akcja = (co) => (s) => klikJs(s, '[data-akcja="kreator"][data-co="' + co + '"]');

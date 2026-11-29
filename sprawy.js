@@ -1,17 +1,17 @@
 /* =====================================================================
-   mObywatel Prosto — nowe sprawy (pakiet scenariuszy, 27.11.2026).
+   mObywatel Prosto – nowe sprawy (pakiet scenariuszy, 27.11.2026).
    Każda sprawa to jeden wpis: kroki z licznikiem „Krok X z N”, podsumowanie
    i potwierdzenie przed wysłaniem, ekran Gotowe i wiadomość w Skrzynce.
    Wspólny mechanizm kroków (błędy przy polach, pamięć spraw w toku,
    potwierdzenie odciskiem palca, Gotowe) jest w app.js; tu są treści i reguły.
-   WSZYSTKIE DANE SĄ FIKCYJNE. Płatności i skanowanie kodów są udawane —
+   WSZYSTKIE DANE SĄ FIKCYJNE. Płatności i skanowanie kodów są udawane – 
    nie wpisujesz żadnych danych karty ani logowania.
    Zwykły skrypt (bez modułów i bez fetch): działa po dwukliku i na GitHub Pages.
    ===================================================================== */
 (function () {
   'use strict';
 
-  /* P — pomocnicze funkcje z app.js (ikony, pola formularza, dane osoby, skutki spraw) */
+  /* P – pomocnicze funkcje z app.js (ikony, pola formularza, dane osoby, skutki spraw) */
   window.NOWE_SPRAWY = function (P) {
     var D = P.D, ik = P.ikona, esc = P.esc;
 
@@ -22,7 +22,7 @@
     function alarmLink(href, tekst) { return '<a class="btn usun" href="' + href + '">' + ik('telefon') + tekst + '</a>'; }
     function przyciski(lista) { return '<div class="przyciski-pion">' + lista.filter(Boolean).join('') + '</div>'; }
     function dokumentyBtn() { return link('#/dokumenty', 'dokumenty', 'Wróć do Dokumentów'); }
-    /* Ekran „ta sprawa Cię nie dotyczy” — zawsze z wyjściem, nigdy ślepy zaułek */
+    /* Ekran „ta sprawa Cię nie dotyczy” – zawsze z wyjściem, nigdy ślepy zaułek */
     function brak(tytul, tekst, btns) {
       return '<div class="pusty-stan"><p><b>' + tytul + '</b></p>' + (tekst ? '<p>' + tekst + '</p>' : '') + przyciski((btns || []).concat([dokumentyBtn()])) + '</div>';
     }
@@ -41,7 +41,7 @@
     }
     function nazwaOpcji(opcje, v) { for (var i = 0; i < opcje.length; i++) if (opcje[i][0] === v) return opcje[i][1]; return ''; }
     function miasto(o) { return o.adres.split(' ').pop(); }
-    /* Litery (także z ogonkami i łącznikiem), bez cyfr — imiona i nazwy */
+    /* Litery (także z ogonkami i łącznikiem), bez cyfr – imiona i nazwy */
     function tylkoLitery(t) { return P.LITERA.test(t) && !/[\d<>{}[\]\\\/@#$%^&*_=+|~`"]/.test(t); }
     /* Data dd.mm.rrrr w przyszłości (np. do kiedy cofnąć zastrzeżenie PESEL) */
     function dataPrzyszla(t) {
@@ -86,15 +86,15 @@
         brak: function (o) {
           var d = dane(o);
           if (!d) {
-            if (klucz === 'podatek') return brak('Nie masz podatku do zapłaty w aplikacji.', 'Pisma z urzędu znajdziesz w Skrzynce.', [link('#/uslugi/podatki', 'paragon', 'Usługi: Podatki', true)]);
+            if (klucz === 'podatek') return brak('Nie masz podatku do zapłaty w aplikacji.', 'W prototypie decyzję podatkową ma Halina.', [P.uOsoby('halina', '#/sprawa/podatek'), link('#/skrzynka', 'list', 'Otwórz Skrzynkę')]);
             var prawko = P.znajdz(P.dokumenty(o), 'prawko');
             return brak('Nie masz mandatów do zapłaty.', prawko && o.punktyKarne !== null ? 'Masz ' + o.punktyKarne + ' ' + P.odmiana(o.punktyKarne, 'punkt karny', 'punkty karne', 'punktów karnych') + '.' :
-              'Nie masz prawa jazdy w aplikacji, więc nie ma tu punktów karnych.', [link('#/uslugi/samochod', 'auto', 'Usługi: Samochód', true)]);
+              'Nie masz prawa jazdy w aplikacji, więc nie ma tu punktów karnych.', [P.uOsoby('tomasz', '#/sprawa/mandat')]);
           }
           if (pozostalo(o) <= 0) {
             var ost = stan(o).platnosci.slice(-1)[0];
             return brak(klucz === 'podatek' ? 'Ten podatek jest już opłacony.' : 'Ten mandat jest już opłacony.',
-              'Numer potwierdzenia: ' + (ost ? ost.numer : '—') + '.', [link('#/skrzynka', 'list', 'Otwórz Skrzynkę', true)]);
+              'Numer potwierdzenia: ' + (ost ? ost.numer : '–') + '.', [link('#/skrzynka', 'list', 'Otwórz Skrzynkę', true)]);
           }
           return null;
         },
@@ -163,7 +163,7 @@
        ===================================================================== */
     var DRUGI = { imie: 'Marek Zieliński', pojazd: 'Toyota Yaris', numer: 'WE 52K19', ubezpieczyciel: 'TU Pewny Krok S.A.', polisa: 'PK/2026/004417' };
     var OKOLICZNOSCI = [['tyl', 'Najechanie na tył pojazdu'], ['pas', 'Zmiana pasa ruchu'], ['cofanie', 'Cofanie'], ['parking', 'Wyjazd z parkingu albo z bramy'],
-      ['pierwszenstwo', 'Nieustąpienie pierwszeństwa'], ['drzwi', 'Otwarcie drzwi auta'], ['inne', 'Inaczej — opiszę']];
+      ['pierwszenstwo', 'Nieustąpienie pierwszeństwa'], ['drzwi', 'Otwarcie drzwi auta'], ['inne', 'Inaczej – opiszę']];
     var ZDJECIA = ['Przód Twojego auta', 'Bok drugiego auta', 'Miejsce zdarzenia'];
     function wynikSkanu(dane) {
       return '<p class="komunikat-ok statyczny" tabindex="-1">' + ik('ok') + '<span>Zeskanowano kod. Dane są z mObywatela drugiej osoby.</span></p>' + P.daneHtml(dane);
@@ -184,7 +184,7 @@
       nazwa: 'Zgłoś stłuczkę (mStłuczka)',
       brak: function (o, s, krok) {
         if (krok >= 2 && !P.pojazd(o)) {
-          return brak('Nie masz pojazdu w aplikacji.', 'Oświadczenie spiszesz, gdy w Moich pojazdach jest Twoje auto.', [link('#/uslugi/samochod', 'auto', 'Usługi: Samochód', true)]);
+          return brak('Nie masz pojazdu w aplikacji.', 'Oświadczenie spiszesz, gdy w Moich pojazdach jest Twoje auto.', [P.uOsoby('tomasz', '#/sprawa/stluczka')]);
         }
         return null;
       },
@@ -229,7 +229,7 @@
         { h1: 'Okoliczności',
           widok: function (o, s) {
             return P.grupaPol('okol', 'Co się stało?', radia('okol', OKOLICZNOSCI, s.okol)) +
-              P.poleOpisu('s-opis', 'opis', 'Opisz krótko, co się stało', s.opis, { podpowiedz: 'Nieobowiązkowe. Przy „Inaczej — opiszę” wpisz opis, np. auto cofało z parkingu.' }) +
+              P.poleOpisu('s-opis', 'opis', 'Opisz krótko, co się stało', s.opis, { podpowiedz: 'Nieobowiązkowe. Przy „Inaczej – opiszę” wpisz opis, np. auto cofało z parkingu.' }) +
               P.poleTekstowe('s-miejsce', 'miejsce', 'Gdzie to się stało?', s.miejsce, { podpowiedz: 'Na przykład: Warszawa, parking przy ul. Słonecznej 4' });
           },
           dalej: function (o, s, zaznaczone, tekst, blad) {
@@ -293,7 +293,7 @@
         var p = P.pojazd(o).pojazd, numer = P.numer('OS'), os = P.daneOsoby(o);
         w.stluczka = { numer: numer, sprawca: s.sprawca, data: D.dzis, czas: s.czas, miejsce: s.miejsce, zdjecia: s.zdjecia };
         delete w.szkoda;
-        var przebieg = [nazwaOpcji(OKOLICZNOSCI, s.okol).replace(' — opiszę', '') + '.'].concat(s.opis ? ['Opis: ' + s.opis] : []);
+        var przebieg = [nazwaOpcji(OKOLICZNOSCI, s.okol).replace(' – opiszę', '') + '.'].concat(s.opis ? ['Opis: ' + s.opis] : []);
         return {
           zdanie: 'Oświadczenie o zdarzeniu jest gotowe.',
           fakty: [['ok', 'Drugi kierowca potwierdził oświadczenie w swoim mObywatelu (w prototypie od razu).'], ['list', 'Oświadczenie nr ' + numer + ' jest w Skrzynce.']],
@@ -445,10 +445,11 @@
     };
 
     /* =====================================================================
-       COFNIĘCIE ZASTRZEŻENIA PESEL (np. gdy dowód się znalazł) — na stałe albo na czas.
+       COFNIĘCIE ZASTRZEŻENIA PESEL (np. gdy dowód się znalazł) – na stałe albo na czas.
        ===================================================================== */
     K['cofnij-pesel'] = {
       nazwa: 'Cofnij zastrzeżenie PESEL',
+      etykietaBraku: function () { return 'Działa, gdy PESEL jest zastrzeżony'; },
       brak: function (o) {
         if (!P.wyniki(o).pesel) return brak('Twój PESEL nie jest zastrzeżony.', 'Nie ma czego cofać.', [link('#/sprawa/zgubione/krok-2?tylko=pesel', 'tarcza', 'Zastrzeż PESEL', true)]);
         return null;
@@ -513,7 +514,7 @@
     function tekstPcc(t) {
       var c = liczba(t);
       if (isNaN(c) || c < 1) return 'Wpisz cenę samymi cyframi, np. 32000.';
-      return c <= 1000 ? 'Auto za ' + zl(c) + ' — bez podatku PCC.' : 'Auto za ' + zl(c) + ' → podatek PCC: ' + zl(pcc(c)) + '.';
+      return c <= 1000 ? 'Auto za ' + zl(c) + ' – bez podatku PCC.' : 'Auto za ' + zl(c) + ' → podatek PCC: ' + zl(pcc(c)) + '.';
     }
     K['kupno-auta'] = {
       nazwa: 'Sprawdź auto przed zakupem',
@@ -548,9 +549,9 @@
                 ['Liczba właścicieli', AUTO.wlasciciele]]) +
               '<h2>Co sprawdziliśmy</h2><ul class="statusy">' +
                 '<li class="status-wiersz pilne">' + ik('uwaga') + '<span><b>Uwaga: niezgodny przebieg.</b> W 2023 roku licznik pokazywał ' + km(186400) + ', a w 2025 roku ' + km(142100) + '. Licznik mógł być cofnięty.</span></li>' +
-                '<li class="status-wiersz info">' + ik('info') + '<span><b>1 szkoda z OC w 2021 roku</b> — zapytaj sprzedającego o naprawę.</span></li>' +
-                '<li class="status-wiersz ok">' + ik('ok') + '<span><b>OC ważne do ' + AUTO.oc + '</b> — w porządku</span></li>' +
-                '<li class="status-wiersz ok">' + ik('ok') + '<span><b>Badanie techniczne ważne do ' + AUTO.badanie + '</b> — w porządku</span></li>' +
+                '<li class="status-wiersz info">' + ik('info') + '<span><b>1 szkoda z OC w 2021 roku</b> – zapytaj sprzedającego o naprawę.</span></li>' +
+                '<li class="status-wiersz ok">' + ik('ok') + '<span><b>OC ważne do ' + AUTO.oc + '</b> – w porządku</span></li>' +
+                '<li class="status-wiersz ok">' + ik('ok') + '<span><b>Badanie techniczne ważne do ' + AUTO.badanie + '</b> – w porządku</span></li>' +
                 '<li class="status-wiersz ok">' + ik('ok') + '<span><b>Nie jest zgłoszony jako kradziony</b></span></li></ul>' +
               '<h2>Odczyty licznika</h2>' + P.daneHtml(AUTO.przebiegi) +
               przyciski([link('#/sprawa/kupno-auta/krok-3', 'dokumenty', 'Przygotuj umowę kupna-sprzedaży', true), link('#/sprawa/kupno-auta/pcc', 'paragon', 'Ile zapłacę podatku PCC?'), dokumentyBtn()]);
@@ -592,7 +593,7 @@
               P.poleTekstowe('k-pcc', 'pcc', 'Cena auta (zł)', s.cena || 32000, { inputmode: 'numeric', podpowiedz: 'Wpisz cenę, a policzymy podatek' }) +
               '<p class="wynik-pcc" id="wynik-pcc" aria-live="polite">' + tekstPcc(s.cena || 32000) + '</p>' +
               '<h2>Ważne</h2>' + punktyInfo([['kalendarz', 'Zapłać podatek w ciągu 14 dni od zakupu.'], ['dokumenty', 'Złóż deklarację PCC-3 w urzędzie skarbowym albo przez internet.'],
-                ['info', 'Podatek liczy się od wartości rynkowej auta.'], ['info', 'Auto za najwyżej 1000 zł — bez podatku.']]) +
+                ['info', 'Podatek liczy się od wartości rynkowej auta.'], ['info', 'Auto za najwyżej 1000 zł – bez podatku.']]) +
               przyciski([link('#/sprawa/kupno-auta/krok-2', 'wstecz', 'Wróć do historii pojazdu'), dokumentyBtn()]),
             po: function () {
               var pole = document.getElementById('k-pcc'), wynik = document.getElementById('wynik-pcc');
@@ -637,7 +638,7 @@
        ===================================================================== */
     function imiona(s) { return s.imie + (s.imie2 ? ' ' + s.imie2 : ''); }
     function poprawImie(t) { return t.toLowerCase().replace(/(^|-)(\S)/g, function (c, a, b) { return a + b.toUpperCase(); }); }
-    /* PESEL dziecka z daty urodzenia (miesiąc + 20 dla lat 2000–2099); cyfra kontrolna celowo błędna — numer nie należy do nikogo */
+    /* PESEL dziecka z daty urodzenia (miesiąc + 20 dla lat 2000–2099); cyfra kontrolna celowo błędna – numer nie należy do nikogo */
     function peselDziecka(data, dziewczynka) {
       var m = data.split('.'), cyfry = m[2].slice(2) + ('0' + (+m[1] + 20)).slice(-2) + m[0] + '048' + (dziewczynka ? '2' : '3');
       var wagi = [1, 3, 7, 9, 1, 3, 7, 9, 1, 3], suma = 0;
@@ -655,7 +656,7 @@
       nazwa: 'Zgłoś urodzenie dziecka',
       brak: function (o) {
         var w = P.wyniki(o);
-        if (!o.rodzina || !o.rodzina.kartaUrodzenia) return brak('W aplikacji nie ma karty urodzenia dziecka.', 'Urodzenie zgłosisz, gdy szpital przekaże kartę urodzenia.', [link('#/uslugi/rodzina', 'rodzina', 'Usługi: Rodzina', true)]);
+        if (!o.rodzina || !o.rodzina.kartaUrodzenia) return brak('W aplikacji nie ma karty urodzenia dziecka.', 'Urodzenie zgłosisz, gdy szpital przekaże kartę urodzenia.', [P.uOsoby('tomasz', '#/sprawa/urodzenie')]);
         if (w.dziecko) return brak('Urodzenie dziecka jest już zgłoszone.', w.dziecko.imie + ' ' + w.dziecko.nazwisko + ', PESEL ' + w.dziecko.pesel + '.',
           [link('#/sprawa/800plus', 'rodzina', 'Złóż wniosek o 800 plus', true)]);
         return null;
@@ -665,8 +666,8 @@
           widok: function (o, s) {
             var ku = o.rodzina.kartaUrodzenia;
             return info('Szpital przekazał kartę urodzenia z ' + ku.data + '. Urodzenie zgłoś w ciągu 21 dni.') +
-              P.poleTekstowe('u-imie', 'imie', 'Imię dziecka', s.imie, { podpowiedz: 'Na przykład: Zofia' }) +
-              P.poleTekstowe('u-imie2', 'imie2', 'Drugie imię (jeśli chcesz)', s.imie2) +
+              P.poleTekstowe('u-imie', 'imie', 'Imię dziecka', s.imie, { podpowiedz: 'Na przykład: Zofia', maska: 'imie' }) +
+              P.poleTekstowe('u-imie2', 'imie2', 'Drugie imię (jeśli chcesz)', s.imie2, { maska: 'imie' }) +
               '<p class="dopisek">Dziecko może mieć najwyżej dwa imiona.</p>';
           },
           dalej: function (o, s, zaznaczone, tekst, blad) {
@@ -725,9 +726,10 @@
     function dzieckoNowe(o) { return P.wyniki(o).dziecko; }
     K['800plus'] = {
       nazwa: 'Rodzina 800 plus',
+      etykietaBraku: function (o) { return P.wyniki(o).swiadczenie800 ? 'Już załatwione' : 'Działa po zgłoszeniu urodzenia dziecka'; },
       brak: function (o) {
         var w = P.wyniki(o);
-        if (!o.rodzina) return brak('W aplikacji nie masz dziecka, na które złożysz wniosek.', 'Świadczenie przysługuje na dziecko do 18 lat.', [link('#/uslugi/rodzina', 'rodzina', 'Usługi: Rodzina', true)]);
+        if (!o.rodzina) return brak('W aplikacji nie masz dziecka, na które złożysz wniosek.', 'Świadczenie przysługuje na dziecko do 18 lat.', [P.uOsoby('tomasz', '#/sprawa/800plus')]);
         if (!w.dziecko) return brak('Najpierw zgłoś urodzenie dziecka.', 'Potem złożysz wniosek o 800 plus.', [link('#/sprawa/urodzenie', 'rodzina', 'Zgłoś urodzenie dziecka', true)]);
         if (w.swiadczenie800) return brak('Wniosek o 800 plus jest już wysłany.', 'Odpowiedź z ZUS dostaniesz w Skrzynce.', [link('#/skrzynka', 'list', 'Otwórz Skrzynkę', true)]);
         return null;
@@ -781,10 +783,11 @@
 
     K['karta-rodziny'] = {
       nazwa: 'Karta Dużej Rodziny',
+      etykietaBraku: function (o) { return P.wyniki(o).kartaRodziny ? 'Już załatwione' : P.znajdz(o.dokumenty, 'kdr') ? 'Masz już tę kartę' : 'Działa po zgłoszeniu urodzenia dziecka'; },
       brak: function (o) {
         var w = P.wyniki(o);
         if (P.znajdz(o.dokumenty, 'kdr')) return brak('Masz już Kartę Dużej Rodziny.', 'Znajdziesz ją w Dokumentach.', [link('#/dokument/kdr', 'oko', 'Pokaż Kartę Dużej Rodziny', true)]);
-        if (!o.rodzina) return brak('Kartę Dużej Rodziny dostaje rodzina z co najmniej trojgiem dzieci.', 'W aplikacji nie ma Twoich dzieci.', [link('#/uslugi/rodzina', 'rodzina', 'Usługi: Rodzina', true)]);
+        if (!o.rodzina) return brak('Kartę Dużej Rodziny dostaje rodzina z co najmniej trojgiem dzieci.', 'W aplikacji nie ma Twoich dzieci.', [P.uOsoby('tomasz', '#/sprawa/karta-rodziny')]);
         if (!w.dziecko) return brak('Najpierw zgłoś urodzenie dziecka.', 'Wtedy w rejestrze będzie troje Twoich dzieci.', [link('#/sprawa/urodzenie', 'rodzina', 'Zgłoś urodzenie dziecka', true)]);
         if (w.kartaRodziny) return brak('Wniosek o Kartę Dużej Rodziny jest już wysłany.', 'Gmina sprawdzi wniosek. Odpowiedź dostaniesz w Skrzynce.', [link('#/skrzynka', 'list', 'Otwórz Skrzynkę', true)]);
         return null;
@@ -897,7 +900,7 @@
         if (s.dane === 'tak') coDalej.push({ tekst: 'Zastrzeż kartę: 828 828 828', ikona: 'telefon', href: 'tel:828828828' });
         return {
           zdanie: 'Zgłoszenie trafiło do CERT Polska.',
-          fakty: [s.rodzaj === 'sms' ? ['wyslij', 'Przekaż też tego SMS-a na numer 8080 — to bezpłatne.'] : ['info', 'Usuń wiadomość i nie klikaj w linki.']]
+          fakty: [s.rodzaj === 'sms' ? ['wyslij', 'Przekaż też tego SMS-a na numer 8080 – to bezpłatne.'] : ['info', 'Usuń wiadomość i nie klikaj w linki.']]
             .concat(s.dane === 'tak' ? [['telefon', 'Zastrzeż kartę: 828 828 828. Zmień hasło do banku.']] : []),
           coDalej: coDalej,
           wiadomosc: { tytul: 'Zgłoszenie do CERT Polska', rodzaj: 'Potwierdzenie',
@@ -1013,9 +1016,25 @@
 
     /* =====================================================================
        EKRAN „DOWÓD SIĘ ZNALAZŁ” (część sprawy A): unieważnienia nie da się cofnąć,
-       zastrzeżenie PESEL — tak.
+       zastrzeżenie PESEL – tak.
        ===================================================================== */
     var EKRANY = {
+      'samochod/historia': function (o) {
+        var d = P.pojazd(o);
+        if (!d) return { h1: 'Historia pojazdu', rodzic: '#/dokumenty', html: brak('Nie masz pojazdu w aplikacji.', 'Historię dowolnego pojazdu sprawdzisz po numerze i VIN.',
+          [link('#/sprawa/kupno-auta', 'lupa', 'Sprawdź historię dowolnego pojazdu', true)]) };
+        var p = d.pojazd;
+        return { h1: 'Historia pojazdu', rodzic: '#/sprawa/samochod',
+          html: '<p class="podtytul">Raport z Centralnej Ewidencji Pojazdów dla Twojego auta.</p>' +
+            P.daneHtml([['Pojazd', p.marka], ['Numer rejestracyjny', p.numer], ['VIN', p.vin], ['Pierwsza rejestracja', p.pierwszaRejestracja], ['Liczba właścicieli', '1 (Ty)']]) +
+            '<h2>Co sprawdziliśmy</h2><ul class="statusy">' +
+              '<li class="status-wiersz pilne">' + ik('uwaga') + '<span><b>OC ważne do ' + p.oc + '</b> – zostało ' + p.ocDni + ' dni</span></li>' +
+              '<li class="status-wiersz ok">' + ik('ok') + '<span><b>Badanie techniczne ważne do ' + p.badanie + '</b> – w porządku</span></li>' +
+              '<li class="status-wiersz ok">' + ik('ok') + '<span><b>Brak szkód z OC</b></span></li>' +
+              '<li class="status-wiersz ok">' + ik('ok') + '<span><b>Przebieg rośnie z roku na rok</b> – w porządku</span></li></ul>' +
+            '<h2>Odczyty licznika</h2>' + P.daneHtml(p.przebiegi) +
+            przyciski([link('#/sprawa/samochod', 'auto', 'Wróć do OC i badania technicznego', true), dokumentyBtn()]) };
+      },
       'zgubione/znaleziony': function (o) {
         var w = P.wyniki(o), html;
         if (w.dowodUniewazniony) {

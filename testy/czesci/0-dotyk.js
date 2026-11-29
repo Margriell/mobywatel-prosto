@@ -61,7 +61,7 @@ module.exports = {
         for (const el of lista) {
           const sel = '[data-t="' + el.nr + '"]';
           const info = await s.js((sel) => { const e = document.querySelector(sel); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
-            return { x: r.left + r.width / 2, y: r.top + Math.min(r.height / 2, 20), kursor: cs.cursor, mig: cs.webkitTapHighlightColor, pole: e.matches('input[type="text"], input:not([type])') }; }, sel);
+            return { x: r.left + r.width / 2, y: r.top + Math.min(r.height / 2, 20), kursor: cs.cursor, mig: cs.webkitTapHighlightColor, pole: e.matches('input[type="text"], input:not([type]), textarea') }; }, sel);
           if (!info) continue;
           const top = await s.js((p, sel) => { const t = document.elementFromPoint(p.x, p.y); const e = document.querySelector(sel); return !!(t && e && (t === e || e.contains(t))); }, info, sel);
           if (!top) continue; /* element przykryty (np. za kartą) — nie da się w niego najechać */
