@@ -674,7 +674,7 @@
     return {
       tytul: 'Wybierz osobę', uklad: 'wejscie',
       naglowek: '<header class="naglowek naglowek-wejscie"><div class="marka"><span class="logo" aria-hidden="true">m</span>mObywatel</div></header>',
-      html: '<section class="sekcja">' + tytul('Wybierz osobę', 'Zobacz aplikację oczami jednej z trzech osób. Każda ma inne ustawienia.') +
+      html: '<section class="sekcja">' + tytul('Wybierz osobę', 'Zobacz aplikację oczami jednej z trzech osób. Każda ma inne ustawienia. Osobę zmienisz w każdej chwili w zakładce Więcej → Zmień osobę.') +
         '<ul class="lista-osob">' + karty + '</ul>' +
         '<p class="informacja">' + ikona('info') + 'Prototyp konkursowy, dane fikcyjne</p></section><div class="odstep-dol"></div>'
     };
