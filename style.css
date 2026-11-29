@@ -916,3 +916,6 @@ html, a, button, summary, label, input { -webkit-tap-highlight-color: transparen
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Kody, daty i numery nie łamią się w środku (dodaje je app.js); podwójna klasa wygrywa z regułami typu „.x span { display: block }” */
+span.bez-lamania.bez-lamania { white-space: nowrap; display: inline; flex: none; margin: 0; padding: 0; }

@@ -164,6 +164,22 @@ module.exports = function wstrzyknij() {
       const oczek = document.documentElement.dataset.tekst === 'standardowy' ? 'po prawej' : 'pod nazwą';
       if (uklad !== oczek) bledy.push('status ' + uklad + ' (oczekiwano: ' + oczek + ') na karcie ' + karta.dataset.id);
     }
+    /* 7. Kod pocztowy, data, godziny, numer rejestracyjny i numer z ukośnikiem nie łamią się w środku wiersza */
+    const NIE_LAM = /\b\d{2}-\d{3}\b|\b\d{1,2}\.\d{1,2}\.\d{4}\b|\b\d{1,2}:\d{2}–\d{1,2}:\d{2}\b|\b[A-Z]{2,3} [0-9][0-9A-Z]{3,4}\b|\b\d+[A-Z]?\/\d+[A-Z]?\b|\b[A-Z]{2}\/\d{4}\/\d+\b/g;
+    const chodzik = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    let wezel, zlamane = 0;
+    while ((wezel = chodzik.nextNode())) {
+      const r = wezel.parentElement;
+      if (!r || r.closest('svg, script, style, textarea, [hidden]') || !widoczny(r)) continue;
+      NIE_LAM.lastIndex = 0;
+      let m;
+      while ((m = NIE_LAM.exec(wezel.nodeValue))) {
+        const z = document.createRange();
+        z.setStart(wezel, m.index); z.setEnd(wezel, m.index + m[0].length);
+        const gory = [...z.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top));
+        if (gory.length && Math.max(...gory) - Math.min(...gory) > 2 && zlamane++ < 5) bledy.push('„' + m[0] + '” łamie się w środku: ' + opis(r));
+      }
+    }
     return { bledy, st };
   };
 

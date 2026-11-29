@@ -376,7 +376,7 @@ module.exports = {
     /* ---------- 9.9 Pętle i uczciwe plakietki: każda usługa i każda karta „Wymaga Twojej uwagi” u każdej osoby ----------
        Pętla = jedyna droga dalej (poza „Wróć do Dokumentów”) prowadzi z powrotem na ekran, z którego się przyszło.
        Plakietka „Działa w prototypie” (bez „u …”) tylko tam, gdzie ta osoba rzeczywiście może coś zrobić. */
-    const petle = [];
+    const petle = [], zmianyOsoby = [];
     for (const osoba of ['halina', 'tomasz', 'ola']) {
       await otworz(s, ctx.baza, { osoba, trasa: '/uslugi' });
       const kategorie = await s.js(`window.DANE.kategorie.map((k) => k.id)`);
@@ -400,6 +400,7 @@ module.exports = {
           return { brak: !!g.querySelector('.pusty-stan'), h1: (document.querySelector('#tresc h1') || {}).textContent || '',
             wyjscia: btn.map((b) => b.getAttribute('href') || (b.type === 'submit' ? 'formularz' : b.getAttribute('data-akcja') || '?')) };
         })()`);
+        if (e.wyjscia.indexOf('u-osoby') >= 0) zmianyOsoby.push({ osoba, nazwa: w.nazwa, skad: w.skad, href: w.href });
         const doDomu = (h) => h === '#/dokumenty';
         const zPowrotem = e.wyjscia.filter((h) => h && (h === w.skad || h === '#/uslugi' || (w.skad.indexOf('#/uslugi/') === 0 && h === w.skad)));
         const dalej = e.wyjscia.filter((h) => h && !doDomu(h) && zPowrotem.indexOf(h) < 0 && !/^(tel|sms):/.test(h));
@@ -411,6 +412,43 @@ module.exports = {
     ctx.stat.inne['Część 9: pętle i plakietki'] = petle.length ? '\n\n' + petle.map((p) => '- ' + p).join('\n') + '\n' : 'brak';
     W('Usługi i karty „Wymaga Twojej uwagi” u każdej osoby: bez pętli, uczciwe plakietki „Działa w prototypie”', !petle.length,
       petle.length ? petle.length + ': ' + petle.join(' · ') : 'każda usługa i karta prowadzi dalej, plakietki zgodne z tym, co osoba może zrobić', 'poważny');
+
+    /* ---------- 9.9b „Zobacz, jak to działa u …”: po kliknięciu WIDAĆ ekran drugiej osoby (bez odświeżania strony) ----------
+       Sprawdzamy to, co jest na ekranie: komunikat o zmianie osoby, inna treść niż przed kliknięciem, ta sama treść co przy
+       wejściu tej osoby od razu na ten adres (np. „Skoda Octavia” u Tomasza) i ekran przewinięty na górę. */
+    const ZNACZNIKI = { '#/sprawa/samochod': 'Skoda Octavia' };
+    const IMIE = { halina: 'Halina', tomasz: 'Tomasz', ola: 'Ola' };
+    const bledyOsoby = [];
+    for (const z of zmianyOsoby) {
+      await otworz(s, ctx.baza, { osoba: z.osoba, trasa: z.skad.slice(1) });
+      await s.js((h) => { location.hash = h; return true; }, z.href); await czekaj(150);
+      const przed = await s.js(`(() => { const b = document.querySelector('#glowna [data-akcja="u-osoby"]');
+        window.scrollTo(0, document.body.scrollHeight); const t = document.getElementById('tresc'); if (t) { t.scrollTop = t.scrollHeight; t.parentNode.scrollTop = t.parentNode.scrollHeight; }
+        const g = document.getElementById('glowna');
+        return b ? { kto: b.getAttribute('data-osoba'), cel: b.getAttribute('data-cel'), hash: location.hash,
+          tekst: [...g.children].filter((x) => !x.classList.contains('komunikat-ok')).map((x) => x.innerText).join('\\n').replace(/\\s+/g, ' ').trim() } : null; })()`);
+      if (!przed) { bledyOsoby.push(z.osoba + ': ' + z.nazwa + ' – nie ma przycisku'); continue; }
+      await s.klik('#glowna [data-akcja="u-osoby"]'); await czekaj(250);
+      const po = await s.js(`(() => { const g = document.getElementById('glowna'); const k = g.querySelector('.komunikat-ok'); const t = document.getElementById('tresc');
+        return { komunikat: k ? k.textContent.trim() : '', brak: !!g.querySelector('.pusty-stan'), znowu: !!g.querySelector('[data-akcja="u-osoby"]'),
+          tekst: [...g.children].filter((x) => !x.classList.contains('komunikat-ok')).map((x) => x.innerText).join('\\n').replace(/\\s+/g, ' ').trim(),
+          gora: Math.max(window.scrollY, t ? t.scrollTop : 0, t ? t.parentNode.scrollTop : 0), hash: location.hash }; })()`);
+      /* Wzór: ta sama osoba otwarta od razu na tym adresie */
+      await otworz(s, ctx.baza, { osoba: przed.kto, trasa: przed.cel.slice(1) }); await czekaj(150);
+      const wzor = await s.js(`[...document.getElementById('glowna').children].filter((x) => !x.classList.contains('komunikat-ok')).map((x) => x.innerText).join('\\n').replace(/\\s+/g, ' ').trim()`);
+      const opis = z.osoba + ': ' + z.nazwa + (przed.hash === przed.cel ? ' (ten sam adres)' : '') + ' → u ' + przed.kto;
+      const p = [];
+      if (po.komunikat !== 'Zmieniono osobę na: ' + IMIE[przed.kto] + '.') p.push('brak komunikatu o zmianie osoby');
+      if (po.znowu || po.tekst === przed.tekst) p.push('dalej widać ekran poprzedniej osoby');
+      if (po.tekst !== wzor) p.push('treść inna niż u tej osoby po wejściu na ten adres');
+      if (ZNACZNIKI[przed.cel] && po.tekst.indexOf(ZNACZNIKI[przed.cel]) < 0) p.push('nie widać „' + ZNACZNIKI[przed.cel] + '”');
+      if (po.gora > 2) p.push('ekran nie jest przewinięty na górę (' + po.gora + ' px)');
+      if (p.length) bledyOsoby.push(opis + ' – ' + p.join(', '));
+    }
+    W('„Zobacz, jak to działa u …”: po kliknięciu widać ekran drugiej osoby (także przy tym samym adresie), przewinięty na górę',
+      zmianyOsoby.length > 0 && !bledyOsoby.length,
+      !zmianyOsoby.length ? 'nie znaleziono żadnego takiego przycisku' : bledyOsoby.length ? bledyOsoby.length + ' z ' + zmianyOsoby.length + ': ' + bledyOsoby.join(' · ')
+        : zmianyOsoby.length + ' przycisków u wszystkich osób – każdy pokazuje ekran drugiej osoby od razu, przewinięty na górę', 'poważny');
 
     ctx.konsola(s, NAZWA);
     await s.zamknij();

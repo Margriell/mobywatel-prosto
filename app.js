@@ -1109,6 +1109,7 @@
     var lista = document.getElementById('rozmowa');
     var tymczasowy = document.createElement('ol');
     tymczasowy.innerHTML = rozmowa.slice(-ileNowych).map(wiadomoscHtml).join('');
+    bezLamania(tymczasowy);
     var pierwszy = tymczasowy.firstElementChild;
     while (tymczasowy.firstChild) lista.appendChild(tymczasowy.firstChild);
     przewinDo(pierwszy, 'start', true);
@@ -1383,6 +1384,36 @@
     return '<div class="krok-licznik"><p><span class="krok-nazwa">' + info.nazwa + '</span> · <b>Krok ' + krok + ' z ' + info.kroki + '</b></p>' +
       '<div class="postep" aria-hidden="true">' + paski + '</div></div>';
   }
+  /* Kody pocztowe, daty, godziny i numery nie łamią się w środku („80-180”, „01.11.2026”, „KR 5G721”, „12/14”, „PL/2026/48213”).
+     Po narysowaniu ekranu (i po wstawieniu komunikatu) takie ciągi dostają <span class="bez-lamania"> – łamanie wiersza tylko obok nich. */
+  var NIELAMLIWE = /(?<![0-9A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż])(?:(?=[0-9A-Za-z]*(?:[-\/.:–][0-9A-Za-z]+)*\d)[0-9A-Za-z]+(?:[-\/.:–][0-9A-Za-z]+)+|[A-Z]{2,3} (?=[0-9A-Z]*\d)[0-9A-Z]{4,5}(?![0-9A-Za-z]))/g;
+  var BEZ_ZMIAN = { INPUT: 1, TEXTAREA: 1, SCRIPT: 1, STYLE: 1, OPTION: 1, SELECT: 1 };
+  function bezLamania(korzen) {
+    if (!korzen) return;
+    var chodzik = document.createTreeWalker(korzen, NodeFilter.SHOW_TEXT, null), wezly = [], w;
+    while ((w = chodzik.nextNode())) {
+      var r = w.parentNode;
+      if (!r || BEZ_ZMIAN[r.nodeName] || r.closest('.bez-lamania, svg, [contenteditable]')) continue;
+      NIELAMLIWE.lastIndex = 0;
+      if (NIELAMLIWE.test(w.nodeValue)) wezly.push(w);
+    }
+    wezly.forEach(function (wezel) {
+      var t = wezel.nodeValue, kawalki = document.createDocumentFragment(), od = 0, m;
+      NIELAMLIWE.lastIndex = 0;
+      while ((m = NIELAMLIWE.exec(t))) {
+        if (m[0].length > 24) continue; /* długie adresy stron mogą się łamać */
+        if (m.index > od) kawalki.appendChild(document.createTextNode(t.slice(od, m.index)));
+        var sp = document.createElement('span');
+        sp.className = 'bez-lamania';
+        sp.textContent = m[0];
+        kawalki.appendChild(sp);
+        od = m.index + m[0].length;
+      }
+      if (!od) return;
+      if (od < t.length) kawalki.appendChild(document.createTextNode(t.slice(od)));
+      wezel.parentNode.replaceChild(kawalki, wezel);
+    });
+  }
   function bladHtml(id) {
     return '<p class="blad-pola" id="blad-' + id + '" hidden>' + ikona('uwaga') + '<span></span></p>';
   }
@@ -1506,7 +1537,7 @@
       var pierwszy = null, pierwszyBlok = null;
       bledy.forEach(function (b) {
         var komunikat = document.getElementById('blad-' + b[0]);
-        if (komunikat) { komunikat.hidden = false; komunikat.querySelector('span').textContent = b[1]; }
+        if (komunikat) { komunikat.hidden = false; komunikat.querySelector('span').textContent = b[1]; bezLamania(komunikat); }
         var cel = document.getElementById(b[0]);
         if (cel) {
           var blok = cel.closest('.pole-formularza') || cel;
@@ -1684,7 +1715,7 @@
         '<li class="status-wiersz pilne">' + ikona('uwaga') + '<span><b>OC ważne do ' + p.oc + '</b> – zostało ' + p.ocDni + ' dni</span></li>' +
         '<li class="status-wiersz ok">' + ikona('ok') + '<span><b>Badanie techniczne ważne do ' + p.badanie + '</b> – w porządku</span></li></ul>' +
       (przyp ? '<p class="komunikat-ok statyczny">' + ikona('dzwonek') + '<span>' + opisPrzypomnienia(o, przyp) + '</span></p>' : '') +
-      '<p class="z-asystenta">' + ikona('info') + '<span>Umowa OC zwykle przedłuża się automatycznie na kolejne 12 miesięcy, jeśli jej nie wypowiesz najpóźniej w ostatnim dniu jej trwania. ' +
+      '<p class="z-asystenta">' + ikona('info') + '<span>Umowa OC zwykle przedłuża się automatycznie na kolejne 12 miesięcy, jeśli jej nie wypowiesz najpóźniej dzień przed jej końcem. ' +
         'Chcesz zmienić ubezpieczyciela? Wypowiedz umowę wcześniej.</span></p>' +
       '<div class="przyciski-pion"><a class="btn glowny" href="#/sprawa/samochod/krok-2">' + ikona('dzwonek') + (przyp ? 'Zmień przypomnienie' : 'Przypomnij mi przed terminem') + '</a>' +
         '<a class="btn drugi" href="#/sprawa/samochod/historia">' + ikona('lupa') + 'Sprawdź historię pojazdu</a>' +
@@ -1979,6 +2010,7 @@
     tresc.innerHTML = naglowek + '<main id="glowna">' +
       (komunikat ? '<p class="komunikat-ok" role="status" tabindex="-1">' + ikona('ok') + '<span>' + esc(komunikat) + '</span></p>' : '') +
       ekran.html + '</main>';
+    bezLamania(tresc);
     wyrownajPaski();
     tresc.scrollTop = 0;
     tresc.parentNode.scrollTop = 0;
@@ -2140,6 +2172,7 @@
   /* ======================= OKNA ======================= */
   function otworzOkno(tresc) {
     okno.innerHTML = tresc;
+    bezLamania(okno);
     if (typeof okno.showModal === 'function') okno.showModal();
     else okno.setAttribute('open', '');
     var pierwszy = okno.querySelector('h2');
@@ -2313,7 +2346,10 @@
       case 'u-osoby':
         wybierzOsobe(el.getAttribute('data-osoba'));
         komunikatPoPrzejsciu = 'Zmieniono osobę na: ' + osoba().imie + '.';
-        location.hash = el.getAttribute('data-cel');
+        /* Gdy adres docelowy jest taki sam jak obecny, przeglądarka nie zgłasza zmiany – rysujemy ekran od nowa sami */
+        var celOsoby = el.getAttribute('data-cel');
+        if (location.hash === celOsoby) pokaz();
+        else location.hash = celOsoby;
         break;
       case 'wyczysc-szukanie':
         var pole = document.getElementById('szukaj');
@@ -2336,7 +2372,7 @@
     var r = def.akcje[co](osoba(), szkic(id), el) || {};
     zapiszSesje();
     if (r.pola) Object.keys(r.pola).forEach(function (n) { var i = document.querySelector('[name="' + n + '"]'); if (i) i.value = r.pola[n]; });
-    if (r.cel) { var c = document.getElementById(r.cel); if (c) c.innerHTML = r.html; }
+    if (r.cel) { var c = document.getElementById(r.cel); if (c) { c.innerHTML = r.html; bezLamania(c); } }
     function ukryj(b) { if (!b) return; b.hidden = true; var blok = document.getElementById(b.id.replace(/^blad-/, '')); if (blok) blok.classList.remove('z-bledem'); }
     if (r.ukryjBlad) ukryj(document.getElementById('blad-' + r.ukryjBlad));
     if (r.ukryjBledy) Array.prototype.forEach.call(document.querySelectorAll('.blad-pola'), ukryj);
@@ -2394,7 +2430,7 @@
     }
     var rada = document.getElementById('znak-' + el.id);
     if (rada) {
-      if (odrzucone) { rada.querySelector('span').textContent = m.rada; rada.hidden = false; }
+      if (odrzucone) { rada.querySelector('span').textContent = m.rada; bezLamania(rada); rada.hidden = false; }
       else if (stara.length) rada.hidden = true;
     }
   }
