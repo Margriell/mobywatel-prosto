@@ -5,7 +5,8 @@ Ten plik prowadzi AI. Po każdym etapie dopisz wpis do dziennika i zaktualizuj s
 ## Stan
 
 - Obowiązuje SPECYFIKACJA.md w wersji 2.8 (zasady z wielkiego testu, pakiet nowych spraw D–K, pisma jak prawdziwe; wcześniej 2.7: dotyk zamiast najechania myszką).
-- Ukończone (28.11.2026, ostatnie): **pakiet scenariuszy (sprawy D–K) i poprawki testera** – 437 przypadków testowych, 11 931 ekranów, najsłabszy kontrast 4,72:1. Szczegóły w dzienniku i w `RAPORT-TESTOW.md`.
+- Ukończone (29.11.2026, ostatnie): **poprawki po kontroli** (zmiana osoby od razu widoczna na ekranie, termin wypowiedzenia OC, kody i daty bez łamania) i nowy obrazek podglądu linku. Szczegóły w dzienniku.
+- Wcześniej (28.11.2026): **pakiet scenariuszy (sprawy D–K) i poprawki testera** – 437 przypadków testowych, 11 931 ekranów, najsłabszy kontrast 4,72:1. Szczegóły w dzienniku i w `RAPORT-TESTOW.md`.
 - Wcześniej (27.11.2026): **wielki test końcowy** – 373 przypadki, 5867 sprawdzonych ekranów, najsłabszy kontrast 4,72:1; naprawione 1 krytyczny i 36 poważnych błędów, 9 drobnych do decyzji. Wyniki: `RAPORT-TESTOW.md`; testy do powtórzenia jednym poleceniem: `node testy/uruchom.js` (instrukcja: `testy/README.md`).
 - Wcześniej (26.11.2026): nowy wygląd kart dokumentów – własny gradient, wzór giloszowy i ikona każdego dokumentu, ilustrowane portrety, auto w kolorze z tablicą „PL”, głębia i błysk, jeden układ statusu we wszystkich rozmiarach; czerwony licznik Skrzynki; „Nic nie słychać – spróbuj jeszcze raz”. Kontrola: 72 zestawy, 600 ekranów, 0 błędów (po poprawkach); najsłabszy kontrast 4,72:1, najmniejszy tekst 16 px.
 - Wcześniej (26.11.2026): rozbudowa asystenta (wszystkie usługi, język ludzi, dwie sprawy w zdaniu), „Powiedz” zawsze z komunikatem, rezygnacja z Bielika. Test zrozumienia: 100% na 167 zdaniach, 92,5% na nowych zdaniach przed poprawkami, 0 ślepych zaułków. Kontrola: 21 zestawów, 0 błędów.
@@ -38,6 +39,13 @@ Ten plik prowadzi AI. Po każdym etapie dopisz wpis do dziennika i zaktualizuj s
 - 26.11.2026: rezygnacja z modelu językowego Bielik – usunięte `bielik/`, `config.js` i kod łączenia z modelem; asystent działa wyłącznie na scenariuszach. Asystent zna wszystkie usługi, rozumie język ludzi i dwie sprawy w jednym zdaniu; „Powiedz” zawsze pokazuje komunikat (SPECYFIKACJA.md 2.5).
 
 ## Dziennik
+
+### 29.11.2026 Poprawki po kontroli + nowy obrazek podglądu linku
+- „Zobacz, jak to działa u …” (wszystkie 13 przycisków u 3 osób): po zmianie osoby ekran zawsze rysuje się od nowa i przewija na górę – także gdy adres się nie zmienia (np. Halina w „OC i badanie techniczne” od razu widzi Skodę Octavię Tomasza, bez odświeżania strony). Nowy test 9.9b klika każdy taki przycisk i porównuje to, co widać, z ekranem tej osoby (na starym kodzie wykrył błąd w 11 z 13 przycisków).
+- Dopisek o OC: „…jeśli jej nie wypowiesz najpóźniej dzień przed jej końcem.” (art. 28 ust. 1 ustawy o ubezpieczeniach obowiązkowych); poprawione też w SPECYFIKACJA.md.
+- Kody pocztowe, daty, godziny, numery rejestracyjne i numery z ukośnikiem („80-180”, „01.11.2026”, „KR 5G721”, „12/14”, „WA/2025/118342”) nie łamią się w środku wiersza – w podpowiedziach, komunikatach błędów, oknach i odpowiedziach asystenta. Kontrola każdego ekranu sprawdza to w każdym rozmiarze tekstu.
+- `media/podglad.png` od nowa (1200 × 630): ekran Dokumenty Haliny w ramce telefonu, po prawej „mObywatel dla każdego” i „Widzisz wszystkie możliwości – asystent pomaga, kiedy chcesz”, mały znacznik „Prototyp konkursowy · dane fikcyjne”; czcionka Atkinson Hyperlegible, kolory aplikacji, bez godła. W `index.html` dopisane `twitter:image` i `twitter:image:alt` (wcześniej brakowało; `og:image` już wskazywał na ten plik).
+- Testy (części 1, 3, 5, 6, 7, 8, 9 i kontrola): 325 z 325 przypadków bez błędu, 11 587 ekranów, najsłabszy kontrast 4,72:1, najmniejszy tekst 16 px. Część 7 za pierwszym razem zgłosiła „spację przed kropką” – to był błąd testu (nie widział kodu w osobnym znaczniku); test poprawiony, powtórzony bez błędu.
 
 ### 28.11.2026 Poprawki od testera (SPECYFIKACJA.md 2.8)
 - Zrobione: portfel (wybrana karta na górze, „Inne dokumenty” jako paski pod nią, dotknięcie paska → karta na górę i przewinięcie do góry; przy Bardzo dużym tekście karta w portfelu pokazuje 4 najważniejsze pola, reszta w szczegółach); kod pocztowy z automatycznym myślnikiem; pola z nazwami bez cyfr i znaków (z podpowiedzią), ulica i numer domu osobno (w ulicy cyfry dozwolone: „3 Maja”); OC u osób bez auta (bez licznika, „Sprawdź historię dowolnego pojazdu”, „Zobacz, jak to działa u Tomasza”); u Tomasza ubezpieczyciel Warta, dopisek o przedłużeniu OC, „Sprawdź historię pojazdu”, „Zgłoś stłuczkę”; uczciwe plakietki w Usługach; półpauzy zamiast pauz; nowe testy (pętle, portfel, maski).
@@ -100,7 +108,7 @@ Wyniki i tabela przypadków: `RAPORT-TESTOW.md`. Testy: `testy/` (instrukcja w `
   - Poprawione w trakcie: ikona schodziła na środek paska przy nazwie w dwóch liniach; długie nazwy zawijały się przez ikonę i u Haliny karta uwagi wystawała pod pole asystenta (−6 px w wysokim kontraście) – teraz nazwa 18 px, ikona 24 px, a ramki wysokiego kontrastu nie zabierają miejsca; portrety dostawały czarny kontur ze wspólnego stylu ikon.
   - Nie sprawdzałem ponownie: testu zdań asystenta (zmienił się tylko tekst komunikatu „Powiedz”) i otwarcia z pliku dwuklikiem (nie doszły żadne nowe pliki ani wczytywanie – wzory i rysunki są w kodzie).
 - Do decyzji:
-  - **Obrazek podglądu linku** (`media/podglad.png`) pokazuje jeszcze stary wygląd kart. Mogę go zrobić od nowa, jeśli chcesz.
+  - ~~**Obrazek podglądu linku** (`media/podglad.png`) pokazuje jeszcze stary wygląd kart.~~ Zrobiony od nowa 29.11.2026.
   - **Kolor auta Tomasza** – wybrałem niebieski (fikcyjny; jest tylko na rysunku, nie w danych).
   - **Nazwa na karcie 18 px zamiast 19 px** – potrzebne, żeby ikona zmieściła się w pasku bez zawijania długich nazw (inaczej u Haliny karta „Wymaga Twojej uwagi” wystawała pod pole asystenta). Nadal pogrubiona i powyżej minimum 16 px.
   - **Ikona dokumentu w pasku**, nie na środku karty – tylko tam jest „prawym górnym rogiem” i na karcie z przodu, i na kartach z tyłu.
