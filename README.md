@@ -71,7 +71,7 @@ Wszystkie testy prototypu (ścieżki użytkowników, nawigacja, formularze, asys
 
 ## Licencja i źródła
 
-- **Kod prototypu:** © 2026 autorka projektu. Udostępniony do oceny w konkursie mObywatel Challenge. Prototyp konkursowy, dane fikcyjne.
+- **Autorka:** Małgorzata Pytyś – koncepcja, projekt i decyzje projektowe. Kod powstał z pomocą AI (Claude) pod kierunkiem autorki. Udostępniony do wglądu i oceny w konkursie mObywatel Challenge oraz w pracy magisterskiej. Prototyp konkursowy, dane fikcyjne.
 - **Ikony:** [Lucide](https://lucide.dev) – licencja ISC (wcześniej Feather, licencja MIT).
 - **Czcionka:** [Atkinson Hyperlegible](https://fonts.google.com/specimen/Atkinson+Hyperlegible) (Braille Institute of America) – licencja SIL Open Font License 1.1, wczytywana z Google Fonts.
 - **Znak „m” i grafiki kart** (wzory giloszowe, ikony dokumentów, ilustrowane portrety osób, sylwetka auta, tablica rejestracyjna) – własny projekt. Prototyp nie używa godła, oficjalnego logo ani zdjęć prawdziwych osób.
