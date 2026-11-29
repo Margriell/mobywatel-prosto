@@ -272,9 +272,10 @@ module.exports = function wstrzyknij() {
     const t = [];
     for (const el of document.querySelectorAll('body *')) {
       if (el.closest('svg, script, style, noscript')) continue;
-      if (!maTekst(el)) continue;
+      /* Kod, data albo numer w <span class="bez-lamania"> to część zdania rodzica, nie osobny tekst */
+      if (el.matches('.bez-lamania') || !(maTekst(el) || [...el.children].some((c) => c.matches('.bez-lamania')))) continue;
       if (!el.closest('.ukryte') && !widoczny(el)) continue;
-      t.push([...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ').replace(/\s+/g, ' ').trim());
+      t.push([...el.childNodes].map((n) => n.nodeType === 3 || (n.nodeType === 1 && n.matches('.bez-lamania')) ? n.textContent : ' ').join('').replace(/\s+/g, ' ').trim());
     }
     for (const el of document.querySelectorAll('[aria-label], [placeholder]')) {
       if (el.getAttribute('aria-label')) t.push(el.getAttribute('aria-label'));
