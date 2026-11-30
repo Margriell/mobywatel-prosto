@@ -119,7 +119,7 @@ function pytania() {
     P(o, 'Karta Dużej Rodziny', ['pisz:gdzie użyć Karty Dużej Rodziny'], o === 'halina' ? 'Kartą Dużej Rodziny zapłacisz mniej' : 'Nie masz Karty Dużej Rodziny w aplikacji.');
     P(o, 'status PESEL', ['pisz:czy mój PESEL jest zastrzeżony'], 'Twój PESEL nie jest zastrzeżony.');
     P(o, 'wytłumacz pismo', ['pisz:wytłumacz mi pismo'], o === 'halina' ? 'To decyzja z urzędu: masz zapłacić podatek' : o === 'tomasz' ? 'To przypomnienie z aplikacji mObywatel, nie rachunek.' : 'W Twojej Skrzynce nie ma pisma z urzędu do wytłumaczenia.');
-    P(o, 'ogólne: Co mam do załatwienia?', ['pisz:Co mam do załatwienia?'], 'Czeka na Ciebie');
+    P(o, 'ogólne: Co mam do załatwienia?', ['pisz:Co mam do załatwienia?'], ['Czeka na Ciebie', 'Czekają na Ciebie']);
     P(o, 'ogólne: Jakie mam dokumenty?', ['pisz:Jakie mam dokumenty?'], 'Masz w aplikacji');
     P(o, 'ogólne: Co umiesz?', ['pisz:Co umiesz?'], 'Pomogę załatwić sprawę krok po kroku albo odpowiem na pytanie.');
     P(o, 'ogólne: Mam nowe wiadomości?', ['pisz:Mam nowe wiadomości?'], o === 'ola' ? 'Nie masz nowych wiadomości.' : 'Masz 1 nową wiadomość.');
@@ -210,7 +210,7 @@ module.exports = {
         await czekaj(150);
         const odp = await s.js(`(() => { const w = [...document.querySelectorAll('.wiad.asystent')].pop(); return w ? w.innerText.replace(/\\s+/g, ' ') : ''; })()`);
         let blad = '';
-        if (odp.indexOf(oczek) < 0) blad = 'oczekiwano „' + oczek + '”, jest: „' + odp.slice(0, 160) + '”';
+        if (![].concat(oczek).some((x) => odp.indexOf(x) >= 0)) blad = 'oczekiwano „' + [].concat(oczek).join('” albo „') + '”, jest: „' + odp.slice(0, 160) + '”';
         blad = blad || await sprawdzPrzyciskiOdpowiedzi(s);
         tabela.push([osoba, 'szybka', droga, dotkniecia + (pisanie ? ' + pisanie' : ''), blad ? '✗' : 'OK']);
         ctx.wynik(NAZWA, nazwa, !blad, blad || 'odpowiedź po ' + dotkniecia + ' dotknięciach' + (pisanie ? ' + pisanie' : '') + ': „' + odp.slice(0, 90) + '”', 'poważny');

@@ -839,7 +839,7 @@
           return { zdania: ['Nic na Ciebie nie czeka.', 'Wszystko jest w porządku.'], przyciski: podpowiedziJakoPrzyciski(k, 3).concat([dokumenty()]) };
         }
         var n = przyciski.length;
-        return { zdania: ['Czeka na Ciebie ' + n + ' ' + odmiana(n, 'sprawa', 'sprawy', 'spraw') + '.', 'Wybierz, od czego zaczniemy.'],
+        return { zdania: [(odmiana(n, 'Czeka', 'Czekają', 'Czeka')) + ' na Ciebie ' + n + ' ' + odmiana(n, 'sprawa', 'sprawy', 'spraw') + '.', 'Wybierz, od czego zaczniemy.'],
           przyciski: przyciski.concat([dokumenty()]) };
       } },
 
